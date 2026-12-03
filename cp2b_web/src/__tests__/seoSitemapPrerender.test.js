@@ -267,7 +267,7 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
       expect(opportunities.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('defines all 24 core static routes in the ROUTES table', () => {
+    it('defines all 25 core static routes in the ROUTES table', () => {
       const expectedRoutes = [
         '/',
         '/sobre',
@@ -284,6 +284,7 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
         '/publicacoes',
         '/microscopio',
         '/eventos',
+        '/eventos/workshop-anual-2026',
         '/galeria',
         '/entrevistas',
         '/press-kit',
@@ -295,7 +296,7 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
         '/contato',
       ];
       expect(Object.keys(ROUTES).sort()).toEqual(expectedRoutes.sort());
-      expect(Object.keys(ROUTES).length).toBe(24);
+      expect(Object.keys(ROUTES).length).toBe(25);
     });
   });
 
@@ -332,7 +333,7 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
       }
     });
 
-    it('prerenders 24 static shells + dynamic shells and writes complete sitemap.xml in offline fallback mode', async () => {
+    it('prerenders 25 static shells + dynamic shells and writes complete sitemap.xml in offline fallback mode', async () => {
       const logs = [];
       const result = await generateSeo({
         distDir: tmpDir,
@@ -342,7 +343,7 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
         log: (msg) => logs.push(msg),
       });
 
-      expect(result.prerenderedStatic).toBe(24);
+      expect(result.prerenderedStatic).toBe(25);
       expect(result.prerenderedDynamic).toBeGreaterThanOrEqual(14);
       expect(result.sitemapUrlsCount).toBeGreaterThanOrEqual(35);
 
@@ -381,6 +382,20 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
       const eventHtml = await readFile(path.join(tmpDir, 'eventos/workshop-anual-2025/index.html'), 'utf8');
       expect(eventHtml).toContain('"Event"');
       expect(eventHtml).toContain('I Workshop Anual do CP2b');
+
+      // II Workshop Anual: página própria no código, com Event + endereço,
+      // programação no corpo e link a partir da lista de /eventos.
+      const workshopHtml = await readFile(path.join(tmpDir, 'eventos/workshop-anual-2026/index.html'), 'utf8');
+      expect(workshopHtml).toContain(`<link rel="canonical" href="${BASE_URL}/eventos/workshop-anual-2026" />`);
+      expect(workshopHtml).toContain('<title>II Workshop Anual CP2b (2026)');
+      expect(workshopHtml).toContain('"Event"');
+      expect(workshopHtml).toContain('"streetAddress": "R. Pitágoras, 353 - Cidade Universitária"');
+      expect(workshopHtml).toContain('"BreadcrumbList"');
+      expect(workshopHtml).toContain('Oficina de Cursos CP2b');
+      expect(workshopHtml).toContain('/assets/workshop-2026/template-apresentacao-ii-workshop-cp2b-2026.pptx');
+      expect(sitemap).toContain(`<loc>${BASE_URL}/eventos/workshop-anual-2026</loc>`);
+      const eventosHtml = await readFile(path.join(tmpDir, 'eventos/index.html'), 'utf8');
+      expect(eventosHtml).toContain('<a href="/eventos/workshop-anual-2026">');
     });
 
     // O fallback da SPA serve este arquivo. Se ele herdasse o canonical da
@@ -406,9 +421,9 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
         log: (msg) => logs.push(msg),
       });
 
-      expect(result.prerenderedStatic).toBe(24);
+      expect(result.prerenderedStatic).toBe(25);
       expect(result.prerenderedDynamic).toBe(0);
-      expect(result.sitemapUrlsCount).toBe(24);
+      expect(result.sitemapUrlsCount).toBe(25);
       expect(logs.some((l) => l.includes('AVISO') && l.includes('/noticias'))).toBe(true);
       const sitemap = await readFile(path.join(tmpDir, 'sitemap.xml'), 'utf8');
       expect(sitemap).not.toContain('/noticias/');
@@ -500,6 +515,31 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
       expect(existsSync(path.join(tmpDir, 'microscopio', 'quando-o-lodo', 'index.html'))).toBe(true);
       expect(existsSync(path.join(tmpDir, 'microscopio', 'outro-artigo'))).toBe(false);
       expect(home).not.toContain('Outro artigo');
+    });
+
+    // A pasta do II Workshop é rota estática dentro de /eventos: a limpeza de
+    // itens apagados não pode levá-la, e um evento do painel com o mesmo slug
+    // não a sobrescreve nem duplica a entrada do sitemap.
+    it('keeps the static workshop page when the API lists other events or the same slug', async () => {
+      vi.stubGlobal('fetch', apiFetch({
+        '/events': [
+          { slug: 'workshop-anual-2026', title_pt: 'Cópia do painel', start_date: '2026-12-10' },
+          { slug: 'outro-evento', title_pt: 'Outro evento', start_date: '2027-03-01' },
+        ],
+      }));
+      try {
+        await generateSeo({ distDir: tmpDir, siteUrl: BASE_URL, apiUrl: API, log: () => {} });
+        vi.stubGlobal('fetch', apiFetch({ '/events': [] }));
+        await generateSeo({ distDir: tmpDir, siteUrl: BASE_URL, apiUrl: API, log: () => {} });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      const html = await readFile(path.join(tmpDir, 'eventos', 'workshop-anual-2026', 'index.html'), 'utf8');
+      expect(html).toContain('<title>II Workshop Anual CP2b (2026)');
+      expect(html).not.toContain('Cópia do painel');
+      expect(existsSync(path.join(tmpDir, 'eventos', 'outro-evento'))).toBe(false);
+      const sitemap = await readFile(path.join(tmpDir, 'sitemap.xml'), 'utf8');
+      expect(sitemap.match(/eventos\/workshop-anual-2026</g)).toHaveLength(1);
     });
 
     it('keeps existing item pages when the API is down', async () => {

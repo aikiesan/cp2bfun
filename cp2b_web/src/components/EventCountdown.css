@@ -1,0 +1,35 @@
+/* ---------- Contagem regressiva, logo abaixo da data ----------
+   Selo de components/EventCountdown.jsx (detalhe do evento e página do
+   Workshop Anual). Só tokens. */
+.event-countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--cp2b-lima) 24%, var(--cp2b-branco));
+  color: var(--cp2b-verde-escuro);
+  font-size: 0.8rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.event-countdown .bi { font-size: 0.9em; }
+
+/* No dia (ou com o evento em curso) o selo ganha a cor cheia da marca. */
+.event-countdown--today,
+.event-countdown--ongoing {
+  background: var(--cp2b-verde-escuro);
+  color: var(--cp2b-branco);
+}
+
+/* O número conta a partir de 2: a vaga já tem a largura final (--digits,
+   com algarismos de largura fixa), para o selo não crescer enquanto conta. */
+.event-countdown__num {
+  display: inline-block;
+  min-width: calc(var(--digits, 1) * 1ch);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}

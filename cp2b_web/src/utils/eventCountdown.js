@@ -47,4 +47,10 @@ export const getEventCountdown = (start, end, now = new Date()) => {
   return { kind: 'days', days };
 };
 
+// Textos do selo (components/EventCountdown.jsx), por idioma.
+export const COUNTDOWN_LABELS = {
+  pt: { daysBefore: 'Faltam ', daysAfter: ' dias', tomorrow: 'É amanhã', today: 'É hoje', ongoing: 'Acontecendo agora' },
+  en: { daysBefore: '', daysAfter: ' days to go', tomorrow: "It's tomorrow", today: "It's today", ongoing: 'Happening now' },
+};
+
 export default getEventCountdown;

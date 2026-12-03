@@ -39,6 +39,7 @@ import Events from '../pages/Events';
 import Projects from '../pages/Projects';
 import Others from '../pages/Others';
 import ForumPaulista from '../pages/ForumPaulista';
+import Workshop2026 from '../pages/Workshop2026';
 import NotFound from '../pages/NotFound';
 import Governance from '../pages/about/Governance';
 import Indicators from '../pages/about/Indicators';
@@ -64,6 +65,7 @@ describe('Public pages smoke tests', () => {
     ['Projects (/projetos)', Projects],
     ['Others (/outros)', Others],
     ['ForumPaulista (/forum-paulista)', ForumPaulista],
+    ['Workshop2026 (/eventos/workshop-anual-2026)', Workshop2026],
     ['NotFound (404)', NotFound],
     ['Governance (/sobre/governanca)', Governance],
     ['Indicators (/sobre/indicadores)', Indicators],

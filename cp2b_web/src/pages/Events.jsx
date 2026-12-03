@@ -9,6 +9,7 @@ import SeoHead from '../components/SeoHead';
 import api from '../services/api';
 import { safeHref } from '../utils/safeUrl';
 import Metaninho from '../components/Metaninho';
+import { mergeStaticEvents } from '../data/staticEvents';
 
 const Events = () => {
   const { language } = useLanguage();
@@ -25,27 +26,27 @@ const Events = () => {
 
   const fetchEvents = async () => {
     setLoading(true);
+    let apiEvents = [];
     try {
       const response = await api.get('/events');
-      const allEvents = response.data;
-
-      const now = new Date();
-      const upcoming = allEvents.filter((event) => {
-        const endDate = new Date(event.end_date);
-        return endDate >= now && event.status !== 'cancelled';
-      });
-      const past = allEvents.filter((event) => {
-        const endDate = new Date(event.end_date);
-        return endDate < now || event.status === 'completed';
-      });
-
-      setUpcomingEvents(upcoming);
-      setPastEvents(past);
+      apiEvents = response.data;
     } catch (err) {
       console.error('Error fetching events:', err);
-    } finally {
-      setLoading(false);
     }
+
+    const allEvents = mergeStaticEvents(apiEvents);
+    const now = new Date();
+    const byStart = (a, b) => new Date(a.start_date) - new Date(b.start_date);
+    const upcoming = allEvents
+      .filter((event) => new Date(event.end_date) >= now && event.status !== 'cancelled')
+      .sort(byStart);
+    const past = allEvents
+      .filter((event) => new Date(event.end_date) < now || event.status === 'completed')
+      .sort((a, b) => byStart(b, a));
+
+    setUpcomingEvents(upcoming);
+    setPastEvents(past);
+    setLoading(false);
   };
 
   const labels = {
@@ -56,6 +57,7 @@ const Events = () => {
       upcoming: 'Próximos Eventos',
       past: 'Eventos Anteriores',
       none: 'Nenhum evento próximo agendado no momento.',
+      internal: 'Evento interno',
       register: 'Inscrever-se',
       details: 'Ver detalhes',
       hide: 'Ocultar',
@@ -68,6 +70,7 @@ const Events = () => {
       upcoming: 'Upcoming Events',
       past: 'Past Events',
       none: 'No upcoming events scheduled at the moment.',
+      internal: 'Internal event',
       register: 'Register',
       details: 'View details',
       hide: 'Hide',
@@ -141,6 +144,12 @@ const Events = () => {
           </div>
           <div className="event-body">
             <div>
+              {event.is_internal && (
+                <Badge bg="warning" text="dark" className="me-2">
+                  <i className="bi bi-lock me-1" aria-hidden="true"></i>
+                  {labels.internal}
+                </Badge>
+              )}
               <Badge bg="info" className="me-2">{typeLabels[event.event_type]}</Badge>
               <Badge bg="secondary">{locationTypeLabels[event.location_type]}</Badge>
             </div>
