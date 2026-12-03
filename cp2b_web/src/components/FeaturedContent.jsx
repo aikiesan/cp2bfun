@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Badge, Container } from 'react-bootstrap';
 import { useLanguage } from '../context/LanguageContext';
+import { featuredBadgeProps } from '../utils/featuredBadge';
 
 const FeaturedContent = ({ itemA, itemB, itemC }) => {
   const { language } = useLanguage();
@@ -58,15 +59,17 @@ const FeaturedContent = ({ itemA, itemB, itemC }) => {
           {item.image && <div className="featured-headline-overlay" />}
           <div className="featured-headline-content">
             {item.badge && (
-              <Badge bg={item.badge_color || 'primary'} className="mb-2">
+              <Badge {...featuredBadgeProps(item.badge_color)} className="mb-2">
                 {item.badge}
               </Badge>
             )}
             <h2 className={size === 'large' ? 'display-4' : 'h3'}>{title}</h2>
-            <p className="featured-headline-date text-white-50 mb-2">
-              <i className="bi bi-calendar me-2"></i>
-              {item.date_display}
-            </p>
+            {item.date_display && (
+              <p className="featured-headline-date text-white-50 mb-2">
+                <i className="bi bi-calendar me-2" aria-hidden="true"></i>
+                {item.date_display}
+              </p>
+            )}
             {size === 'large' && description && (
               <p className="featured-headline-excerpt">{description.substring(0, 150)}...</p>
             )}
