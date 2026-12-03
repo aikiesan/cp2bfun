@@ -48,6 +48,27 @@ describe('Workshop2026 page', () => {
     expect(within(aside).getByRole('link', { name: /Abrir no mapa/ })).toHaveAttribute('href', workshop2026.mapsUrl);
   });
 
+  // A foto real do I Workshop (2025), com legenda e texto alternativo; a
+  // versão WebP para a página e o JPEG para as prévias de link existem.
+  it('shows the photo of the 2025 workshop with its caption', () => {
+    renderWithProviders(<Workshop2026 />);
+    const img = screen.getByRole('img', { name: /I Workshop Anual/ });
+    expect(img).toHaveAttribute('src', workshop2026.coverImage);
+    expect(img).toHaveAttribute('width', '1600');
+    expect(img.closest('figure')).toHaveTextContent('I Workshop Anual do CP2b (2025) · UNICAMP');
+    [workshop2026.coverImage, workshop2026.ogImage].forEach((href) => {
+      expect(fs.existsSync(path.join(publicDir, href)), href).toBe(true);
+    });
+  });
+
+  // Uma única ação principal: o botão de inscrição fica só no resumo.
+  it('has a single primary registration button, the other registration link being a text link', () => {
+    renderWithProviders(<Workshop2026 />);
+    expect(document.querySelectorAll('.ws-btn')).toHaveLength(1);
+    expect(document.querySelector('.ws-aside .ws-btn')).toHaveTextContent('Inscrever-se (Google Forms)');
+    expect(document.querySelector('.ws-hero__links a[href^="https://docs.google.com"]')).toBeNull();
+  });
+
   it('links to the Google Forms registration in a new tab', () => {
     renderWithProviders(<Workshop2026 />);
     const links = screen.getAllByRole('link', { name: /Inscrever-se|Preencher o formulário/ });
@@ -68,7 +89,7 @@ describe('Workshop2026 page', () => {
     expect(within(schedule).getByRole('heading', { level: 3, name: 'Tarde' })).toBeInTheDocument();
     expect(schedule.querySelectorAll('.ws-item')).toHaveLength(16);
 
-    const axes = [...schedule.querySelectorAll('.ws-chip--axis')].map((c) => c.textContent.trim());
+    const axes = [...schedule.querySelectorAll('.ws-item__axis')].map((c) => c.textContent.trim()).filter(Boolean);
     expect(axes).toEqual(['Eixo 0', 'Eixo 6', 'Eixo 7', 'Eixo 8', 'Eixo 1', 'Eixo 4', 'Eixo 2', 'Eixo 3', 'Eixo 5']);
 
     expect(schedule).toHaveTextContent('Participação especial: Pedro (NIPE) apresenta o jogo que desenvolveu');
@@ -83,12 +104,15 @@ describe('Workshop2026 page', () => {
     expect(schedule).toHaveTextContent('Sessão Integrada CP2b');
     expect(schedule).toHaveTextContent('16h50 – 17h00');
 
-    const pdf = within(schedule).getByRole('link', { name: /Baixar programação/ });
-    expect(pdf).toHaveAttribute('href', workshop2026.downloads.program.href);
   });
 
-  it('offers both templates for download, and every downloadable file exists in public/', () => {
+  it('offers the three materials for download, and every downloadable file exists in public/', () => {
     renderWithProviders(<Workshop2026 />);
+    const materials = document.querySelector('#materiais');
+    expect(materials.querySelectorAll('.ws-file')).toHaveLength(3);
+    const pdf = within(materials).getByRole('link', { name: /Baixar programação/ });
+    expect(pdf).toHaveAttribute('href', workshop2026.downloads.program.href);
+    expect(pdf).toHaveAttribute('download', workshop2026.downloads.program.fileName);
     const slides = screen.getByRole('link', { name: /Baixar template de slides/ });
     expect(slides).toHaveAttribute('href', workshop2026.downloads.slides.href);
     expect(slides).toHaveAttribute('download', workshop2026.downloads.slides.fileName);
@@ -139,15 +163,17 @@ describe('Workshop2026 page', () => {
     localStorage.setItem('cp2b_lang', 'en');
     renderWithProviders(<Workshop2026 />);
     expect(screen.getByRole('heading', { level: 1, name: '2nd CP2b Annual Workshop' })).toBeInTheDocument();
-    expect(screen.getAllByText('The template is in Portuguese.')).toHaveLength(2);
-    expect(document.querySelectorAll('.ws-chip--axis')[0]).toHaveTextContent('Axis 0');
+    expect(screen.getByText('The templates and the schedule are in Portuguese.')).toBeInTheDocument();
+    expect(document.querySelector('.ws-item__axis')).toHaveTextContent('Axis 0');
+    expect(screen.getByRole('img', { name: /1st Annual Workshop/ })).toBeInTheDocument();
 
     const { pt, en } = workshop2026Content;
     expect(en.schedule.blocks.map((b) => b.items.length)).toEqual(pt.schedule.blocks.map((b) => b.items.length));
     expect(en.schedule.blocks.flatMap((b) => b.items.map((i) => [i.kind, i.axisId, i.steps?.length, i.bullets?.length])))
       .toEqual(pt.schedule.blocks.flatMap((b) => b.items.map((i) => [i.kind, i.axisId, i.steps?.length, i.bullets?.length])));
     expect(en.slides.items).toHaveLength(pt.slides.items.length);
-    expect(en.hero.badges).toHaveLength(pt.hero.badges.length);
+    expect(en.hero.meta).toHaveLength(pt.hero.meta.length);
+    expect(Object.keys(en.materials.items)).toEqual(Object.keys(pt.materials.items));
   });
 });
 
