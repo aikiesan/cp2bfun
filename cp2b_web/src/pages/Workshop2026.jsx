@@ -14,107 +14,75 @@ import './Workshop2026.css';
 const SITE = 'https://cp2b.unicamp.br';
 
 // Eixo 0 (Planejamento e Gestão) não tem tema em utils/axisTheme: usa o
-// Azul Petróleo da marca com a bússola.
-const themeFor = (axisId) =>
-  axisId === '0' ? { color: 'var(--cp2b-azul-petroleo)', icon: 'bi-compass' } : axisTheme(axisId);
+// Azul Petróleo da marca.
+const axisColor = (axisId) => (axisId === '0' ? 'var(--cp2b-azul-petroleo)' : axisTheme(axisId).color);
 
-const KIND_ICONS = {
-  break: 'bi-cup-hot',
-  lunch: 'bi-egg-fried',
-  session: 'bi-people',
-  workshop: 'bi-pencil-square',
-  closing: 'bi-flag',
-};
-
-// Uma linha da programação: horário à esquerda; à direita o selo (eixo ou
-// tipo de atividade), o título e os detalhes. A Oficina de Cursos ganha
-// destaque e as suas subetapas.
-const ScheduleItem = ({ item, t }) => {
-  const isAxis = item.kind === 'axis';
-  const theme = isAxis ? themeFor(item.axisId) : null;
-  return (
-    <li
-      className={`ws-item ws-item--${item.kind}`}
-      style={theme ? { '--ws-accent': theme.color } : undefined}
-    >
-      <span className="ws-item__time">{item.time}</span>
-      <div className="ws-item__body">
-        <div className="ws-item__head">
-          {isAxis ? (
-            <span className="ws-chip ws-chip--axis">
-              <i className={`bi ${theme.icon}`} aria-hidden="true" />
-              {t.axisLabel} {item.axisId}
-            </span>
-          ) : (
-            <span className={`ws-chip ws-chip--${item.kind}`}>
-              <i className={`bi ${KIND_ICONS[item.kind]}`} aria-hidden="true" />
-              {item.tag || t.kindLabels[item.kind]}
-            </span>
-          )}
-          <span className="ws-item__title">{item.title}</span>
-        </div>
-        {item.detail && <p className="ws-item__detail">{item.detail}</p>}
-        {item.highlight && (
-          <p className="ws-item__highlight">
-            <i className="bi bi-star-fill" aria-hidden="true" />
-            {item.highlight}
-          </p>
-        )}
-        {item.bullets && (
-          <ul className="ws-item__bullets">
-            {item.bullets.map((b) => <li key={b}>{b}</li>)}
-          </ul>
-        )}
-        {item.steps && (
-          <ol className="ws-item__steps">
-            {item.steps.map((s) => (
-              <li key={s.time}>
-                <span className="ws-item__step-time">{s.time}</span>
-                <span>{s.text}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-    </li>
-  );
-};
-
-// Cartão de um arquivo para download (o mesmo desenho de /capacitacao).
-const DownloadCard = ({ id, icon, iconClass, copy, file, children }) => (
-  <article className="ws-download" aria-labelledby={`${id}-title`}>
-    <span className={`ws-download__file ${iconClass}`} aria-hidden="true">
-      <i className={`bi ${icon}`} />
+// Uma linha da programação, como na folha impressa: horário em mono numa
+// coluna, o eixo (um ponto na cor dele e o nome) noutra, e o conteúdo.
+// Pausas ficam em tom secundário; a Oficina de Cursos ganha um fundo cinza
+// suave e as suas três etapas, alinhadas pelo horário.
+const ScheduleItem = ({ item, t }) => (
+  <li
+    className={`ws-item ws-item--${item.kind}`}
+    style={item.kind === 'axis' ? { '--ws-axis': axisColor(item.axisId) } : undefined}
+  >
+    <span className="ws-item__time">{item.time}</span>
+    <span className="ws-item__axis">
+      {item.kind === 'axis' && (
+        <>
+          <span className="ws-item__dot" aria-hidden="true" />
+          {t.axisLabel} {item.axisId}
+        </>
+      )}
     </span>
-    <span className="ws-download__kicker">{copy.kicker}</span>
-    <h3 id={`${id}-title`} className="ws-download__title">{copy.title}</h3>
-    <ul id={`${id}-meta`} className="ws-download__meta">
-      {copy.meta.map((m) => <li key={m}>{m}</li>)}
-    </ul>
-    {copy.languageNote && <p className="ws-download__note">{copy.languageNote}</p>}
-    <a
-      className="ws-btn ws-btn--primary ws-download__button"
-      href={file.href}
-      download={file.fileName}
-      aria-describedby={`${id}-meta`}
-    >
-      <i className="bi bi-download" aria-hidden="true" />
-      {copy.button}
-    </a>
-    {children}
-  </article>
+    <div className="ws-item__body">
+      <p className="ws-item__title">
+        {item.title}
+        {item.tag && <span className="ws-item__tag">{item.tag}</span>}
+      </p>
+      {item.detail && <p className="ws-item__detail">{item.detail}</p>}
+      {item.highlight && (
+        <p className="ws-item__highlight">
+          <i className="bi bi-star" aria-hidden="true" />
+          {item.highlight}
+        </p>
+      )}
+      {item.bullets && (
+        <ul className="ws-item__bullets">
+          {item.bullets.map((b) => <li key={b}>{b}</li>)}
+        </ul>
+      )}
+      {item.steps && (
+        <ol className="ws-item__steps">
+          {item.steps.map((s) => (
+            <li key={s.time}>
+              <span className="ws-item__step-time">{s.time}</span>
+              <span>{s.text}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </li>
 );
+
+const FILE_ICONS = {
+  slides: 'bi-file-earmark-slides',
+  course: 'bi-file-earmark-word',
+  program: 'bi-file-earmark-pdf',
+};
 
 const Workshop2026 = () => {
   const { language } = useLanguage();
   const { pathname } = useLocation();
   const t = workshop2026Content[language] || workshop2026Content.pt;
   const seo = pageSeo.workshop2026[language] || pageSeo.workshop2026.pt;
+  const a = t.aside;
 
   const now = new Date();
   const isUpcoming = new Date(workshop2026.endDate) >= now;
   const countdown = getEventCountdown(workshop2026.startDate, workshop2026.endDate, now);
-  const registerHref = safeHref(workshop2026.registrationUrl);
+  const registerHref = isUpcoming ? safeHref(workshop2026.registrationUrl) : undefined;
   const mailto = `mailto:${workshop2026.contactEmail}?subject=${encodeURIComponent(workshop2026Content.pt.seoName)}`;
 
   const jsonLd = {
@@ -128,7 +96,7 @@ const Workshop2026 = () => {
         endDate: workshop2026.endDate,
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        image: `${SITE}${workshop2026.coverImage}`,
+        image: [`${SITE}${workshop2026.ogImage}`, `${SITE}${workshop2026.coverImage}`],
         url: `${SITE}${workshop2026.route}`,
         location: {
           '@type': 'Place',
@@ -159,7 +127,11 @@ const Workshop2026 = () => {
     ],
   };
 
-  const a = t.aside;
+  const files = [
+    { key: 'slides', file: workshop2026.downloads.slides },
+    { key: 'course', file: workshop2026.downloads.course },
+    { key: 'program', file: workshop2026.downloads.program },
+  ];
 
   return (
     <>
@@ -167,7 +139,7 @@ const Workshop2026 = () => {
         title={seo.title}
         description={seo.description}
         path={pathname}
-        image={workshop2026.coverImage}
+        image={workshop2026.ogImage}
         language={language}
         jsonLd={jsonLd}
       />
@@ -181,39 +153,34 @@ const Workshop2026 = () => {
         title={t.hero.title}
         subtitle={t.hero.subtitle}
       >
-        <ul className="ws-badges">
-          {t.hero.badges.map((b, i) => (
-            <li key={b} className={i === 0 ? 'ws-badge ws-badge--internal' : 'ws-badge'}>
-              {i === 0 && <i className="bi bi-lock" aria-hidden="true" />}
-              {b}
-            </li>
+        <p className="ws-meta">
+          <span className="ws-tag">
+            <i className="bi bi-lock" aria-hidden="true" />
+            {t.hero.internalTag}
+          </span>
+          {t.hero.meta.map((m) => (
+            <span key={m} className="ws-meta__item">{m}</span>
           ))}
-        </ul>
-        <div className="ws-hero__actions">
-          {isUpcoming && registerHref && (
-            <a className="ws-btn ws-btn--primary" href={registerHref} target="_blank" rel="noopener noreferrer">
-              <i className="bi bi-pencil-square" aria-hidden="true" />
-              {t.hero.registerCta}
-              <span className="visually-hidden"> {a.newTab}</span>
-            </a>
-          )}
-          <a className="ws-hero__link" href="#programacao">
+        </p>
+        <div className="ws-hero__links">
+          <a className="ws-link" href="#programacao">
             {t.hero.scheduleCta} <i className="bi bi-arrow-down" aria-hidden="true" />
           </a>
-          <a className="ws-hero__link" href="#templates">
+          <a className="ws-link" href="#materiais">
             {t.hero.templatesCta} <i className="bi bi-arrow-down" aria-hidden="true" />
           </a>
         </div>
       </PageHero>
 
-      <Container className="ws py-4 py-md-5">
+      <Container className="ws">
         <Row className="g-4 g-lg-5">
-          {/* No celular o resumo vem primeiro, com a inscrição à mão; a partir
-              do desktop ele vai para a coluna da direita e acompanha a rolagem. */}
+          {/* O resumo leva a única ação principal (a inscrição). No celular
+              ele vem logo após a abertura; no desktop fica à direita e
+              acompanha a rolagem. */}
           <Col lg={4} className="order-first order-lg-last">
             <aside className="ws-aside" aria-labelledby="ws-aside-title">
               <h2 id="ws-aside-title" className="ws-aside__title">{a.title}</h2>
-              <dl className="ws-aside__facts">
+              <dl className="ws-facts">
                 <div>
                   <dt>{a.dateLabel}</dt>
                   <dd>
@@ -223,7 +190,7 @@ const Workshop2026 = () => {
                 </div>
                 <div>
                   <dt>{a.timeLabel}</dt>
-                  <dd>{a.time}</dd>
+                  <dd className="ws-mono">{a.time}</dd>
                 </div>
                 <div>
                   <dt>{a.formatLabel}</dt>
@@ -238,11 +205,11 @@ const Workshop2026 = () => {
                   <dd>
                     <address className="mb-0">
                       {workshop2026.venue.name}
-                      <span className="ws-aside__street">
+                      <span className="ws-facts__sub">
                         {workshop2026.venue.street}, {workshop2026.venue.city}
                       </span>
                     </address>
-                    <a className="ws-aside__map" href={safeHref(workshop2026.mapsUrl)} target="_blank" rel="noopener noreferrer">
+                    <a className="ws-link ws-link--small" href={safeHref(workshop2026.mapsUrl)} target="_blank" rel="noopener noreferrer">
                       <i className="bi bi-geo-alt" aria-hidden="true" />
                       {a.map}
                       <span className="visually-hidden"> {a.newTab}</span>
@@ -254,71 +221,66 @@ const Workshop2026 = () => {
                   <dd>{a.organizer}</dd>
                 </div>
               </dl>
-              {isUpcoming && registerHref && (
-                <a className="ws-btn ws-btn--primary w-100" href={registerHref} target="_blank" rel="noopener noreferrer">
-                  <i className="bi bi-pencil-square" aria-hidden="true" />
-                  {a.register}
-                  <span className="visually-hidden"> {a.newTab}</span>
-                </a>
-              )}
-              {isUpcoming && (
-                <a
-                  className="ws-btn ws-btn--ghost w-100 mt-2"
-                  href={safeHref(workshop2026.googleCalendarUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <i className="bi bi-calendar-plus" aria-hidden="true" />
-                  {a.calendar}
-                  <span className="visually-hidden"> {a.newTab}</span>
-                </a>
+              {registerHref && (
+                <div className="ws-aside__actions">
+                  <a className="ws-btn" href={registerHref} target="_blank" rel="noopener noreferrer">
+                    {a.register}
+                    <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+                    <span className="visually-hidden"> {a.newTab}</span>
+                  </a>
+                  <a
+                    className="ws-link ws-link--small"
+                    href={safeHref(workshop2026.googleCalendarUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <i className="bi bi-calendar-plus" aria-hidden="true" />
+                    {a.calendar}
+                    <span className="visually-hidden"> {a.newTab}</span>
+                  </a>
+                </div>
               )}
             </aside>
           </Col>
 
           <Col lg={8}>
-            {/* Aviso de evento interno e da inscrição obrigatória. */}
-            <section className="ws-notice" aria-labelledby="ws-notice-title">
-              <span className="ws-notice__icon" aria-hidden="true">
-                <i className="bi bi-people-fill" />
-              </span>
-              <div>
-                <h2 id="ws-notice-title" className="ws-notice__title">{t.notice.title}</h2>
-                <p className="ws-notice__text">{t.notice.text}</p>
-                <p className="ws-notice__inperson">
-                  <i className="bi bi-camera-video-off" aria-hidden="true" />
-                  {t.notice.inPerson}
-                </p>
-                {isUpcoming && registerHref && (
-                  <a className="ws-btn ws-btn--lime" href={registerHref} target="_blank" rel="noopener noreferrer">
-                    {t.notice.button}
-                    <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
-                    <span className="visually-hidden"> {a.newTab}</span>
-                  </a>
-                )}
-              </div>
+            {/* A foto do encontro de 2025: a única imagem da página. */}
+            <figure className="ws-photo">
+              <img
+                src={workshop2026.coverImage}
+                width={workshop2026.coverSize.width}
+                height={workshop2026.coverSize.height}
+                alt={t.photo.alt}
+                fetchPriority="high"
+              />
+              <figcaption>{t.photo.caption}</figcaption>
+            </figure>
+
+            {/* Para quem é e por que se inscrever: nota com filete, não um alerta. */}
+            <section className="ws-note" aria-labelledby="ws-note-title">
+              <h2 id="ws-note-title" className="ws-note__title">{t.notice.title}</h2>
+              <p>{t.notice.text}</p>
+              <p className="ws-note__inperson">
+                <i className="bi bi-camera-video-off" aria-hidden="true" />
+                {t.notice.inPerson}
+              </p>
+              {registerHref && (
+                <a className="ws-link" href={registerHref} target="_blank" rel="noopener noreferrer">
+                  {t.notice.button}
+                  <i className="bi bi-arrow-up-right" aria-hidden="true" />
+                  <span className="visually-hidden"> {a.newTab}</span>
+                </a>
+              )}
             </section>
 
             <section id="objetivo" className="ws-section" aria-labelledby="ws-objective-title">
               <h2 id="ws-objective-title" className="ws-h2">{t.objective.title}</h2>
-              {t.objective.paragraphs.map((p) => <p key={p} className="ws-lead">{p}</p>)}
+              {t.objective.paragraphs.map((p) => <p key={p} className="ws-prose">{p}</p>)}
             </section>
 
             <section id="programacao" className="ws-section" aria-labelledby="ws-schedule-title">
-              <div className="ws-section__head">
-                <div>
-                  <h2 id="ws-schedule-title" className="ws-h2">{t.schedule.title}</h2>
-                  <p className="ws-muted mb-0">{t.schedule.lead}</p>
-                </div>
-                <a
-                  className="ws-file-link"
-                  href={workshop2026.downloads.program.href}
-                  download={workshop2026.downloads.program.fileName}
-                >
-                  <i className="bi bi-file-earmark-pdf" aria-hidden="true" />
-                  {t.schedule.download}
-                </a>
-              </div>
+              <h2 id="ws-schedule-title" className="ws-h2">{t.schedule.title}</h2>
+              <p className="ws-lead ws-mono">{t.schedule.lead}</p>
               {t.schedule.blocks.map((block) => (
                 <div key={block.title} className="ws-block">
                   <h3 className="ws-block__title">{block.title}</h3>
@@ -331,44 +293,61 @@ const Workshop2026 = () => {
               ))}
             </section>
 
-            <section id="templates" className="ws-section" aria-labelledby="ws-templates-title">
-              <h2 id="ws-templates-title" className="ws-h2">{t.templates.title}</h2>
-              <p className="ws-muted">{t.templates.lead}</p>
-              <div className="ws-downloads">
-                <DownloadCard
-                  id="ws-dl-slides"
-                  icon="bi-file-earmark-slides"
-                  iconClass="ws-download__file--pptx"
-                  copy={t.templates.slides}
-                  file={workshop2026.downloads.slides}
-                />
-                <DownloadCard
-                  id="ws-dl-course"
-                  icon="bi-file-earmark-word"
-                  iconClass="ws-download__file--docx"
-                  copy={t.templates.course}
-                  file={workshop2026.downloads.course}
-                >
-                  <Link to="/capacitacao" className="ws-download__guide">
-                    {t.templates.course.guideLink} <i className="bi bi-arrow-right" aria-hidden="true" />
-                  </Link>
-                </DownloadCard>
-              </div>
-              <p className="ws-muted ws-questions">
-                {t.templates.questions}{' '}
+            <section id="materiais" className="ws-section" aria-labelledby="ws-materials-title">
+              <h2 id="ws-materials-title" className="ws-h2">{t.materials.title}</h2>
+              <p className="ws-lead">{t.materials.lead}</p>
+              <ul className="ws-files">
+                {files.map(({ key, file }) => {
+                  const m = t.materials.items[key];
+                  return (
+                    <li key={key} className="ws-file">
+                      <i className={`bi ${FILE_ICONS[key]} ws-file__icon`} aria-hidden="true" />
+                      <div className="ws-file__body">
+                        <h3 className="ws-file__title">{m.title}</h3>
+                        <p className="ws-file__use">{m.use}</p>
+                        <p id={`ws-file-${key}-meta`} className="ws-file__meta">{m.meta.join(' · ')}</p>
+                        {m.guideLink && (
+                          <Link to="/capacitacao" className="ws-link ws-link--small">
+                            {m.guideLink} <i className="bi bi-arrow-right" aria-hidden="true" />
+                          </Link>
+                        )}
+                      </div>
+                      <a
+                        className="ws-file__download"
+                        href={file.href}
+                        download={file.fileName}
+                        aria-describedby={`ws-file-${key}-meta`}
+                      >
+                        <i className="bi bi-download" aria-hidden="true" />
+                        {m.button}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              {t.materials.languageNote && <p className="ws-small">{t.materials.languageNote}</p>}
+              <p className="ws-small">
+                {t.materials.questions}{' '}
                 <a href={mailto} className="ws-email">{workshop2026.contactEmail}</a>
               </p>
             </section>
 
             <section id="slides" className="ws-section" aria-labelledby="ws-slides-title">
               <h2 id="ws-slides-title" className="ws-h2">{t.slides.title}</h2>
-              <p className="ws-muted">{t.slides.lead}</p>
+              <p className="ws-lead">{t.slides.lead}</p>
               <ol className="ws-slides">
-                {t.slides.items.map((s) => (
+                {t.slides.items.map((s, i) => (
                   <li key={s.label} className={s.extra ? 'ws-slide ws-slide--extra' : 'ws-slide'}>
-                    <span className="ws-slide__label">{s.label}</span>
-                    <h3 className="ws-slide__title">{s.title}</h3>
-                    <p className="ws-slide__text">{s.text}</p>
+                    <span className="ws-slide__num" aria-hidden="true">
+                      {s.extra ? s.label : String(i + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <h3 className="ws-slide__title">
+                        <span className="visually-hidden">{s.label}: </span>
+                        {s.title}
+                      </h3>
+                      <p className="ws-slide__text">{s.text}</p>
+                    </div>
                   </li>
                 ))}
               </ol>

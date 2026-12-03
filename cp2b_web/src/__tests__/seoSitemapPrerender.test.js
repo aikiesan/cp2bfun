@@ -392,6 +392,7 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
       expect(workshopHtml).toContain('"streetAddress": "R. Pitágoras, 353 - Cidade Universitária"');
       expect(workshopHtml).toContain('"BreadcrumbList"');
       expect(workshopHtml).toContain('Oficina de Cursos CP2b');
+      expect(workshopHtml).toContain(`<meta property="og:image" content="${BASE_URL}/assets/workshop-2026/workshop-2025-og.jpg" />`);
       expect(workshopHtml).toContain('/assets/workshop-2026/template-apresentacao-ii-workshop-cp2b-2026.pptx');
       expect(sitemap).toContain(`<loc>${BASE_URL}/eventos/workshop-anual-2026</loc>`);
       const eventosHtml = await readFile(path.join(tmpDir, 'eventos/index.html'), 'utf8');

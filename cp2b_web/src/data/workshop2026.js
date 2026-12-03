@@ -35,7 +35,12 @@ export const workshop2026 = {
     'Instituto de Economia da Unicamp, R. Pitágoras, 353 - Cidade Universitária, Campinas - SP, 13083-857',
   )}`,
   contactEmail: 'diretoria@cp2b.unicamp.br',
-  coverImage: '/assets/DSC00339-500x333.jpg',
+  // Foto do I Workshop Anual (02/12/2025): a equipe no auditório. WebP para a
+  // página e o card; JPEG 1200x630 para as prévias de link (o WhatsApp não
+  // mostra og:image em WebP de forma confiável). Ambas sem EXIF.
+  coverImage: '/assets/workshop-2026/workshop-2025-capa.webp',
+  coverSize: { width: 1600, height: 1067 },
+  ogImage: '/assets/workshop-2026/workshop-2025-og.jpg',
   venue: { name: VENUE_NAME, street: VENUE_STREET, city: VENUE_CITY, postalCode: '13083-857' },
   downloads: {
     slides: {
@@ -72,6 +77,7 @@ export const workshop2026EventSummary = {
   postal_code: '13083-857',
   organizer: 'CP2b · NIPE/UNICAMP',
   image: workshop2026.coverImage,
+  og_image: workshop2026.ogImage,
   registration_url: workshop2026.registrationUrl,
   status: 'upcoming',
 };
@@ -177,21 +183,24 @@ export const workshop2026Content = {
     seoName: 'II Workshop Anual CP2b',
     hero: {
       back: 'Eventos',
-      badges: ['Evento interno', 'Workshop', 'Presencial (sem transmissão online)'],
-      eyebrow: 'Evento interno · 10 de dezembro de 2026',
+      internalTag: 'Evento interno',
+      meta: ['10 de dezembro de 2026', '09h00 – 17h00', 'Presencial, sem transmissão online'],
       title: 'II Workshop Anual CP2b',
       subtitle:
         'Os avanços do segundo ano dos oito eixos temáticos, a Oficina de Cursos para a agenda de capacitação 2027/2028 e o planejamento integrado do Centro.',
-      registerCta: 'Inscrever-se no evento',
       scheduleCta: 'Ver programação',
-      templatesCta: 'Baixar templates',
+      templatesCta: 'Materiais do encontro',
+    },
+    photo: {
+      alt: 'Pesquisadores e alunos do CP2b sentados no auditório, assistindo a uma apresentação no I Workshop Anual',
+      caption: 'I Workshop Anual do CP2b (2025) · UNICAMP',
     },
     notice: {
       title: 'Inscrição para toda a equipe dos eixos',
       text:
         'O workshop é um encontro interno, exclusivo para coordenadores, pesquisadores, bolsistas e alunos vinculados aos eixos do CP2b. Todos devem preencher o formulário de inscrição: é por ele que dimensionamos o coffee break e reservamos as mesas do almoço no restaurante da Funcamp.',
       inPerson: 'Evento presencial: não haverá transmissão online.',
-      button: 'Preencher o formulário',
+      button: 'Preencher o formulário de inscrição',
     },
     objective: {
       title: 'Objetivo do workshop',
@@ -203,28 +212,33 @@ export const workshop2026Content = {
     schedule: {
       title: 'Programação',
       lead: 'Quinta-feira, 10 de dezembro de 2026 · 09h00 – 17h00',
-      download: 'Baixar programação (PDF)',
       blocks: schedulePt,
       axisLabel: 'Eixo',
-      kindLabels: { break: 'Pausa', lunch: 'Almoço', session: 'CP2b', workshop: 'Oficina', closing: 'CP2b' },
     },
-    templates: {
-      title: 'Templates para download',
+    materials: {
+      title: 'Materiais do encontro',
       lead: 'Cada eixo prepara sua apresentação no template padronizado. O template de curso é a base da Oficina de Cursos da tarde.',
-      slides: {
-        kicker: 'Apresentação dos eixos',
-        title: 'Template de Apresentação dos Eixos',
-        meta: ['PowerPoint (.pptx)', '6 slides + 1 extra', 'Português'],
-        button: 'Baixar template de slides',
-        languageNote: '',
-      },
-      course: {
-        kicker: 'Oficina de Cursos · 14h10 – 16h10',
-        title: 'Template de Oferecimento de Curso',
-        meta: ['Word (.docx)', '13 seções', 'Português'],
-        button: 'Baixar template de curso',
-        guideLink: 'Ver orientações e curso-modelo em Cursos e Capacitação',
-        languageNote: '',
+      languageNote: '',
+      items: {
+        slides: {
+          title: 'Template de Apresentação dos Eixos',
+          use: 'Para a apresentação de cada eixo, de manhã e à tarde',
+          meta: ['PowerPoint', '.pptx', '6 slides + 1 extra'],
+          button: 'Baixar template de slides',
+        },
+        course: {
+          title: 'Template de Oferecimento de Curso',
+          use: 'Para a Oficina de Cursos, das 14h10 às 16h10',
+          meta: ['Word', '.docx', '13 seções'],
+          button: 'Baixar template de curso',
+          guideLink: 'Ver orientações e curso-modelo em Cursos e Capacitação',
+        },
+        program: {
+          title: 'Programação do II Workshop',
+          use: 'A programação completa em uma página, para imprimir',
+          meta: ['PDF', '1 página'],
+          button: 'Baixar programação',
+        },
       },
       questions: 'Dúvidas sobre as apresentações ou os templates:',
     },
@@ -238,7 +252,7 @@ export const workshop2026Content = {
         { label: 'Slide 4', title: 'Atividades Realizadas', text: 'Principais atividades técnicas, científicas, institucionais e educacionais; projetos, experimentos, oficinas, workshops e interações com parceiros, com o status: concluído ou em andamento.' },
         { label: 'Slide 5', title: 'Resultados e Entregas', text: 'Entregas formais (relatórios, protótipos, diagnósticos, painéis, sistemas, ferramentas) e publicações, obrigatórias: artigos, livros e capítulos no padrão FAPESP (completo, aceito, submetido ou em elaboração), com título, autores e vínculo institucional.' },
         { label: 'Slide 6', title: 'Sinergias e Próximos Passos', text: 'Interações com outros eixos (projetos integrados, dados compartilhados, coautorias, ações conjuntas), conexão com parceiros externos e plano para 2027: entregas previstas, ajustes planejados e desafios esperados.' },
-        { label: 'Slide extra', title: 'Ideia de Curso do Eixo', text: 'Título provisório e público-alvo do curso proposto para 2027/28, modalidade (presencial, online ou híbrido), carga horária estimada, possíveis parceiros e eixos envolvidos. É o insumo para a Oficina de Cursos.', extra: true },
+        { label: 'Extra', title: 'Ideia de Curso do Eixo', text: 'Título provisório e público-alvo do curso proposto para 2027/28, modalidade (presencial, online ou híbrido), carga horária estimada, possíveis parceiros e eixos envolvidos. É o insumo para a Oficina de Cursos.', extra: true },
       ],
     },
     aside: {
@@ -264,21 +278,24 @@ export const workshop2026Content = {
     seoName: '2nd CP2b Annual Workshop',
     hero: {
       back: 'Events',
-      badges: ['Internal event', 'Workshop', 'In person (no online streaming)'],
-      eyebrow: 'Internal event · December 10, 2026',
+      internalTag: 'Internal event',
+      meta: ['December 10, 2026', '9:00 – 17:00 (Brasília time)', 'In person, no online streaming'],
       title: '2nd CP2b Annual Workshop',
       subtitle:
         "Second-year progress of the eight thematic axes, the Course Workshop for the 2027/2028 training agenda and the Centre's integrated planning.",
-      registerCta: 'Register for the event',
       scheduleCta: 'See the schedule',
-      templatesCta: 'Download templates',
+      templatesCta: 'Workshop materials',
+    },
+    photo: {
+      alt: 'CP2b researchers and students seated in the auditorium, watching a presentation at the 1st Annual Workshop',
+      caption: '1st CP2b Annual Workshop (2025) · UNICAMP',
     },
     notice: {
       title: 'Registration for every axis team member',
       text:
         'The workshop is an internal meeting, open only to coordinators, researchers, grant holders and students linked to the CP2b axes. Everyone must fill in the registration form: we use it to plan the coffee breaks and to book tables for lunch at the Funcamp restaurant.',
       inPerson: 'In-person event: there will be no online streaming.',
-      button: 'Fill in the form',
+      button: 'Fill in the registration form',
     },
     objective: {
       title: 'Purpose of the workshop',
@@ -290,28 +307,33 @@ export const workshop2026Content = {
     schedule: {
       title: 'Schedule',
       lead: 'Thursday, December 10, 2026 · 9:00 – 17:00 (Brasília time)',
-      download: 'Download schedule (PDF, Portuguese)',
       blocks: scheduleEn,
       axisLabel: 'Axis',
-      kindLabels: { break: 'Break', lunch: 'Lunch', session: 'CP2b', workshop: 'Workshop', closing: 'CP2b' },
     },
-    templates: {
-      title: 'Templates to download',
+    materials: {
+      title: 'Workshop materials',
       lead: 'Each axis prepares its presentation using the standard template. The course template is the basis of the afternoon Course Workshop.',
-      slides: {
-        kicker: 'Axis presentations',
-        title: 'Axis Presentation Template',
-        meta: ['PowerPoint (.pptx)', '6 slides + 1 extra', 'Portuguese'],
-        button: 'Download slide template',
-        languageNote: 'The template is in Portuguese.',
-      },
-      course: {
-        kicker: 'Course Workshop · 14:10 – 16:10',
-        title: 'Course Offering Template',
-        meta: ['Word (.docx)', '13 sections', 'Portuguese'],
-        button: 'Download course template',
-        guideLink: 'See guidance and the model course in Courses and Training',
-        languageNote: 'The template is in Portuguese.',
+      languageNote: 'The templates and the schedule are in Portuguese.',
+      items: {
+        slides: {
+          title: 'Axis Presentation Template',
+          use: "For each axis's presentation, morning and afternoon",
+          meta: ['PowerPoint', '.pptx', '6 slides + 1 extra'],
+          button: 'Download slide template',
+        },
+        course: {
+          title: 'Course Offering Template',
+          use: 'For the Course Workshop, 14:10 to 16:10',
+          meta: ['Word', '.docx', '13 sections'],
+          button: 'Download course template',
+          guideLink: 'See guidance and the model course in Courses and Training',
+        },
+        program: {
+          title: '2nd Workshop schedule',
+          use: 'The full schedule on one page, for printing',
+          meta: ['PDF', '1 page'],
+          button: 'Download schedule',
+        },
       },
       questions: 'Questions about the presentations or the templates:',
     },
@@ -325,7 +347,7 @@ export const workshop2026Content = {
         { label: 'Slide 4', title: 'Activities', text: 'Main technical, scientific, institutional and educational activities; projects, experiments, workshops and partner interactions, each marked completed or ongoing.' },
         { label: 'Slide 5', title: 'Results and Deliverables', text: 'Formal deliverables (reports, prototypes, assessments, dashboards, systems, tools) and publications, which are mandatory: papers, books and chapters in the FAPESP format (published, accepted, submitted or in preparation), with title, authors and affiliation.' },
         { label: 'Slide 6', title: 'Synergies and Next Steps', text: 'Interactions with other axes (joint projects, shared data, co-authorship, joint actions), links with external partners and the plan for 2027: expected deliverables, planned adjustments and anticipated challenges.' },
-        { label: 'Extra slide', title: "The Axis's Course Idea", text: 'Working title and target audience of the course proposed for 2027/28, format (in person, online or hybrid), estimated workload, possible partners and axes involved. It is the input for the Course Workshop.', extra: true },
+        { label: 'Extra', title: "The Axis's Course Idea", text: 'Working title and target audience of the course proposed for 2027/28, format (in person, online or hybrid), estimated workload, possible partners and axes involved. It is the input for the Course Workshop.', extra: true },
       ],
     },
     aside: {

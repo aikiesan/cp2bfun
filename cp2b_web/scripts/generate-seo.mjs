@@ -217,10 +217,10 @@ export function buildWorkshop2026Block() {
       + `<dt>${escapeHtml(aside.audienceLabel)}</dt><dd>${escapeHtml(aside.audience)}</dd></dl>`,
     `<section><h2>${escapeHtml(t.objective.title)}</h2>${t.objective.paragraphs.map(p).join('')}</section>`,
     `<section><h2>${escapeHtml(t.schedule.title)}</h2>${p(t.schedule.lead)}\n${schedule}</section>`,
-    `<section><h2>${escapeHtml(t.templates.title)}</h2><ul>`
-      + `<li>${a(workshop2026.downloads.slides.href, t.templates.slides.title)}</li>`
-      + `<li>${a(workshop2026.downloads.course.href, t.templates.course.title)}</li>`
-      + `<li>${a(workshop2026.downloads.program.href, t.schedule.download)}</li></ul></section>`,
+    `<section><h2>${escapeHtml(t.materials.title)}</h2><ul>`
+      + `<li>${a(workshop2026.downloads.slides.href, t.materials.items.slides.title)}</li>`
+      + `<li>${a(workshop2026.downloads.course.href, t.materials.items.course.title)}</li>`
+      + `<li>${a(workshop2026.downloads.program.href, t.materials.items.program.title)}</li></ul></section>`,
   ].join('\n');
 }
 
@@ -847,6 +847,8 @@ export async function generateSeo({
       title: meta.title,
       description: meta.description,
       url,
+      // A página do Workshop leva a foto do encontro anterior nas prévias de link.
+      ...(config.schemaType === 'event' ? { image: workshop2026.ogImage } : {}),
       jsonLd,
       injectCanonical: true,
       siteUrl,
