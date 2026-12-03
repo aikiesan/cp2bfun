@@ -105,6 +105,7 @@ const ForumPaulista = lazy(() => import('./pages/ForumPaulista'));
 const ConfirmarMeetup = lazy(() => import('./pages/ConfirmarMeetup'));
 const Events = lazy(() => import('./pages/Events'));
 const EventDetail = lazy(() => import('./pages/EventDetail'));
+const Workshop2026 = lazy(() => import('./pages/Workshop2026'));
 const Gallery = lazy(() => import('./pages/Gallery'));
 const AlbumView = lazy(() => import('./pages/AlbumView'));
 
@@ -231,6 +232,7 @@ function App() {
                     <Route path="/microscopio" element={<GuardedRoute pageKey="microscopio" element={<Microscopio />} />} />
                     <Route path="/microscopio/:slug" element={<GuardedRoute pageKey="microscopio" element={<MicroscopioDetail />} />} />
                     <Route path="/eventos" element={<GuardedRoute pageKey="eventos" element={<Events />} />} />
+                    <Route path="/eventos/workshop-anual-2026" element={<GuardedRoute pageKey="eventos" element={<Workshop2026 />} />} />
                     <Route path="/eventos/:slug" element={<GuardedRoute pageKey="eventos" element={<EventDetail />} />} />
                     <Route path="/galeria" element={<GuardedRoute pageKey="galeria" element={<Gallery />} />} />
                     <Route path="/galeria/:albumId" element={<GuardedRoute pageKey="galeria" element={<AlbumView />} />} />

@@ -6,10 +6,10 @@ import { fetchEventBySlug, fetchGallery } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import SeoHead from '../components/SeoHead';
 import NotFound from './NotFound';
-import CountUp from '../components/CountUp';
+import EventCountdown from '../components/EventCountdown';
 import useScrollReveal from '../hooks/useScrollReveal';
 import { safeHref } from '../utils/safeUrl';
-import { getEventCountdown } from '../utils/eventCountdown';
+import { getEventCountdown, COUNTDOWN_LABELS } from '../utils/eventCountdown';
 import './EventDetail.css';
 
 // Programação do evento, num componente próprio para que os hooks de entrada
@@ -54,25 +54,6 @@ const EventSchedule = ({ items, title, language }) => {
   );
 };
 
-// Selo da contagem regressiva, logo abaixo da data. O número de dias entra
-// contando (CountUp); os demais estados são só texto. A contagem parte de 2,
-// o menor número que o texto no plural ("Faltam N dias") admite: partindo de
-// 0, o selo passaria por "Faltam 0 dias" e "Faltam 1 dias".
-const EventCountdown = ({ countdown, labels }) => (
-  <span className={`event-countdown event-countdown--${countdown.kind}`}>
-    <i className={`bi ${countdown.kind === 'days' || countdown.kind === 'tomorrow' ? 'bi-hourglass-split' : 'bi-calendar-event'}`} aria-hidden="true" />
-    {countdown.kind === 'days' ? (
-      <span style={{ '--digits': String(countdown.days).length }}>
-        {labels.daysBefore}
-        <CountUp value={countdown.days} from={2} duration={1.2} className="event-countdown__num" />
-        {labels.daysAfter}
-      </span>
-    ) : (
-      <span>{labels[countdown.kind]}</span>
-    )}
-  </span>
-);
-
 const EventDetail = () => {
   const { slug } = useParams();
   const { pathname } = useLocation();
@@ -94,7 +75,6 @@ const EventDetail = () => {
       photos: 'fotos',
       photo: 'foto',
       statusLabels: { upcoming: 'Em breve', ongoing: 'Acontecendo agora', completed: 'Realizado', cancelled: 'Cancelado' },
-      countdown: { daysBefore: 'Faltam ', daysAfter: ' dias', tomorrow: 'É amanhã', today: 'É hoje', ongoing: 'Acontecendo agora' },
     },
     en: {
       back: 'Events',
@@ -108,7 +88,6 @@ const EventDetail = () => {
       photos: 'photos',
       photo: 'photo',
       statusLabels: { upcoming: 'Upcoming', ongoing: 'Happening now', completed: 'Completed', cancelled: 'Cancelled' },
-      countdown: { daysBefore: '', daysAfter: ' days to go', tomorrow: "It's tomorrow", today: "It's today", ongoing: 'Happening now' },
     },
   }[language];
 
@@ -298,7 +277,7 @@ const EventDetail = () => {
                 <dd className="fw-semibold mb-3">
                   {formatDate(startDate)}
                   {multiDay && <> — {formatDate(endDate)}</>}
-                  {countdown && <EventCountdown countdown={countdown} labels={labels.countdown} />}
+                  {countdown && <EventCountdown countdown={countdown} labels={COUNTDOWN_LABELS[language]} />}
                 </dd>
 
                 {event.location && (

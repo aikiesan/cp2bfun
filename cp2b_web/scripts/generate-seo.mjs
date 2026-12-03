@@ -31,6 +31,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pageSeo, researchAxes, newsItems, projectsItems, pilarBand, homeContent } from '../src/data/content.js';
+import { workshop2026, workshop2026Content, workshop2026EventSummary } from '../src/data/workshop2026.js';
+import { mergeStaticEvents } from '../src/data/staticEvents.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -59,6 +61,8 @@ export const ROUTES = {
   '/publicacoes': { seoKey: 'publications', priority: '0.8', changefreq: 'weekly', schemaType: 'breadcrumb' },
   '/microscopio': { seoKey: 'microscopio', priority: '0.7', changefreq: 'weekly', schemaType: 'breadcrumb' },
   '/eventos': { seoKey: 'events', priority: '0.8', changefreq: 'weekly', schemaType: 'breadcrumb' },
+  // Página própria no código (src/pages/Workshop2026.jsx), não um evento do painel.
+  '/eventos/workshop-anual-2026': { seoKey: 'workshop2026', priority: '0.8', changefreq: 'weekly', schemaType: 'event' },
   '/galeria': { seoKey: 'gallery', priority: '0.6', changefreq: 'weekly', schemaType: 'breadcrumb' },
   '/entrevistas': { seoKey: 'entrevistas', priority: '0.7', changefreq: 'weekly', schemaType: 'breadcrumb' },
   '/press-kit': { seoKey: 'pressKit', priority: '0.5', changefreq: 'monthly', schemaType: 'breadcrumb' },
@@ -86,6 +90,7 @@ export const ROUTE_TITLES_PT = {
   'publicacoes': 'Publicações',
   'microscopio': 'Microscópio de Ideias',
   'eventos': 'Eventos',
+  'workshop-anual-2026': 'II Workshop Anual CP2b',
   'galeria': 'Galeria',
   'entrevistas': 'Entrevistas e Projetos',
   'press-kit': 'Identidade Visual',
@@ -190,6 +195,34 @@ export function buildAxesBlock({ full = false } = {}) {
 
 const itemTitleOf = (item) => item.title || item.title_pt || '';
 const itemDescOf = (item) => item.description || item.description_pt || '';
+
+// Texto da página do II Workshop Anual (src/pages/Workshop2026.jsx) para o
+// HTML pré-renderizado: aviso de evento interno, data, local e programação.
+export function buildWorkshop2026Block() {
+  const t = workshop2026Content.pt;
+  const aside = t.aside;
+  const schedule = t.schedule.blocks.map((block) => {
+    const items = block.items.map((item) => {
+      const label = item.kind === 'axis' ? `Eixo ${item.axisId} — ` : '';
+      const detail = item.detail ? ` — ${escapeHtml(item.detail)}` : '';
+      return `<li>${escapeHtml(item.time)}: ${escapeHtml(label + item.title)}${detail}</li>`;
+    });
+    return `<h3>${escapeHtml(block.title)}</h3><ul>\n${items.join('\n')}\n</ul>`;
+  }).join('\n');
+  return [
+    `<p>${a('/eventos', '← Eventos')}</p>`,
+    `<section><h2>${escapeHtml(t.notice.title)}</h2>${p(t.notice.text)}${p(t.notice.inPerson)}</section>`,
+    `<dl><dt>${escapeHtml(aside.dateLabel)}</dt><dd>${escapeHtml(aside.date)}, ${escapeHtml(aside.time)}</dd>`
+      + `<dt>${escapeHtml(aside.venueLabel)}</dt><dd>${escapeHtml(`${workshop2026.venue.name}, ${workshop2026.venue.street}, ${workshop2026.venue.city}`)}</dd>`
+      + `<dt>${escapeHtml(aside.audienceLabel)}</dt><dd>${escapeHtml(aside.audience)}</dd></dl>`,
+    `<section><h2>${escapeHtml(t.objective.title)}</h2>${t.objective.paragraphs.map(p).join('')}</section>`,
+    `<section><h2>${escapeHtml(t.schedule.title)}</h2>${p(t.schedule.lead)}\n${schedule}</section>`,
+    `<section><h2>${escapeHtml(t.templates.title)}</h2><ul>`
+      + `<li>${a(workshop2026.downloads.slides.href, t.templates.slides.title)}</li>`
+      + `<li>${a(workshop2026.downloads.course.href, t.templates.course.title)}</li>`
+      + `<li>${a(workshop2026.downloads.program.href, t.schedule.download)}</li></ul></section>`,
+  ].join('\n');
+}
 
 export function buildListBlock(heading, prefix, items, limit = 50) {
   const shown = (items || []).filter((i) => i.slug && itemTitleOf(i)).slice(0, limit);
@@ -423,6 +456,8 @@ export function buildEventJsonLd(event, routePath, baseUrl = DEFAULT_SITE_URL) {
       name: event.location || 'Auditório NIPE/UNICAMP - Campinas, SP',
       address: {
         '@type': 'PostalAddress',
+        ...(event.street_address ? { streetAddress: event.street_address } : {}),
+        ...(event.postal_code ? { postalCode: event.postal_code } : {}),
         addressLocality: 'Campinas',
         addressRegion: 'SP',
         addressCountry: 'BR',
@@ -763,7 +798,9 @@ export async function generateSeo({
     '/microscopio': () => buildListBlock('Microscópio de Ideias', '/microscopio', itemsByPrefix['/microscopio']),
     '/oportunidades': () => buildListBlock('Oportunidades', '/oportunidades', itemsByPrefix['/oportunidades']),
     '/entrevistas': () => buildListBlock('Entrevistas e Projetos', '/entrevistas', itemsByPrefix['/entrevistas']),
-    '/eventos': () => buildListBlock('Eventos', '/eventos', itemsByPrefix['/eventos']),
+    // A lista de /eventos inclui os eventos com página própria no código.
+    '/eventos': () => buildListBlock('Eventos', '/eventos', mergeStaticEvents(itemsByPrefix['/eventos'])),
+    '/eventos/workshop-anual-2026': () => buildWorkshop2026Block(),
   };
   const staticExtras = (route) => {
     if (route === '/') {
@@ -799,6 +836,11 @@ export async function generateSeo({
       ];
     } else if (config.schemaType === 'breadcrumb') {
       jsonLd = buildBreadcrumbJsonLd(route, meta.title, siteUrl);
+    } else if (config.schemaType === 'event') {
+      jsonLd = [
+        { ...buildEventJsonLd(workshop2026EventSummary, route, siteUrl), name: workshop2026EventSummary.title_pt, description: meta.description, url },
+        buildBreadcrumbJsonLd(route, workshop2026EventSummary.title_pt, siteUrl),
+      ];
     }
 
     const head = renderHead(template, {
@@ -849,6 +891,9 @@ export async function generateSeo({
       const slug = listItem.slug;
       if (!slug) continue;
       slugs.add(slug);
+      // Slug que já é rota estática (página própria no código): a pasta e a
+      // entrada do sitemap já saíram no passo 2.
+      if (ROUTES[`${prefix}/${slug}`]) continue;
 
       // A lista da API não traz o texto; o detalhe traz (content_pt).
       const detail = fromApi ? await fetchJson(apiUrl, `${endpoint}/${encodeURIComponent(slug)}`) : null;
@@ -914,7 +959,9 @@ export async function generateSeo({
       const sectionDir = path.join(distDir, prefix.slice(1));
       if (existsSync(sectionDir)) {
         for (const entry of await readdir(sectionDir, { withFileTypes: true })) {
-          if (entry.isDirectory() && !slugs.has(entry.name)) {
+          // Rotas estáticas dentro da seção (/eventos/workshop-anual-2026)
+          // não vêm da API e não podem ser apagadas aqui.
+          if (entry.isDirectory() && !slugs.has(entry.name) && !ROUTES[`${prefix}/${entry.name}`]) {
             await rm(path.join(sectionDir, entry.name), { recursive: true, force: true });
             log(`generate-seo: removed ${prefix}/${entry.name} (no longer in the API)`);
           }

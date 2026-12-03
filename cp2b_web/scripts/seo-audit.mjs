@@ -51,7 +51,25 @@ const DOWNLOADS = [
   ['/assets/capacitacao/template-oferecimento-curso-cp2b.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
   ['/assets/boletins/boletim-cp2b-edicao-1-setembro-2026.pdf', 'application/pdf'],
   ['/assets/metaninho/hq/metaninho-no-intercocen-para-imprimir.pdf', 'application/pdf'],
+  ['/assets/workshop-2026/template-apresentacao-ii-workshop-cp2b-2026.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+  ['/assets/workshop-2026/programacao-ii-workshop-cp2b-2026.pdf', 'application/pdf'],
 ];
+
+// Confronta as URLs de uma seção dinâmica do sitemap com os slugs da API.
+// Rotas estáticas dentro da seção (ROUTES, ex.: /eventos/workshop-anual-2026,
+// página própria no código) não vêm da API e ficam de fora da comparação:
+// nem viram "está no sitemap mas não existe na API", nem um item da API com o
+// mesmo slug vira "fora do sitemap" (o gerador o descarta em favor da rota).
+export function compareSectionWithApi({ locs, prefix, apiSlugs, site, routes = ROUTES }) {
+  const base = `${site}${prefix}/`;
+  const isStatic = (slug) => Boolean(routes[`${prefix}/${slug}`]);
+  const inSitemap = locs.filter((l) => l.startsWith(base)).map((l) => l.slice(base.length));
+  const api = new Set([...apiSlugs].filter(Boolean));
+  return {
+    notInApi: inSitemap.filter((s) => !isStatic(s) && !api.has(s)),
+    notInSitemap: [...api].filter((s) => !isStatic(s) && !inSitemap.includes(s)),
+  };
+}
 const SECURITY_HEADERS = [
   'strict-transport-security',
   'content-security-policy',
@@ -277,7 +295,6 @@ async function main() {
 async function checkHttp(locs, seen) {
   // Páginas dinâmicas do sitemap x o que a API tem de fato.
   for (const { prefix, endpoint } of DYNAMIC) {
-    const inSitemap = locs.filter((l) => l.startsWith(`${SITE}${prefix}/`)).map((l) => l.slice(`${SITE}${prefix}/`.length));
     const res = await get(`${API}${endpoint}`, { redirect: 'follow' });
     let items = null;
     try { items = JSON.parse(res.body); } catch { /* resposta não é JSON */ }
@@ -285,9 +302,10 @@ async function checkHttp(locs, seen) {
       aviso(prefix, `API ${API}${endpoint} não respondeu uma lista (HTTP ${res.status}); páginas dinâmicas não conferidas`);
       continue;
     }
-    const slugs = new Set(items.map((i) => i.slug).filter(Boolean));
-    inSitemap.filter((s) => !slugs.has(s)).forEach((s) => erro(`${prefix}/${s}`, 'está no sitemap mas não existe na API (abre como "não encontrada")'));
-    const missing = [...slugs].filter((s) => !inSitemap.includes(s));
+    const { notInApi, notInSitemap: missing } = compareSectionWithApi({
+      locs, prefix, apiSlugs: items.map((i) => i.slug), site: SITE,
+    });
+    notInApi.forEach((s) => erro(`${prefix}/${s}`, 'está no sitemap mas não existe na API (abre como "não encontrada")'));
     if (missing.length) aviso(prefix, `${missing.length} item(ns) da API fora do sitemap: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? '…' : ''}`);
   }
 

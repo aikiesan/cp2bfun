@@ -1462,6 +1462,16 @@ export const pageSeo = {
       description: 'CP2b events calendar: forums, workshops, conferences and meetings on biogas and bioproducts.',
     },
   },
+  workshop2026: {
+    pt: {
+      title: 'II Workshop Anual CP2b (2026)',
+      description: 'Programação, inscrição e templates do II Workshop Anual interno do CP2b, em 10 de dezembro de 2026 no Auditório Jorge Tápia (IE/UNICAMP).',
+    },
+    en: {
+      title: '2nd CP2b Annual Workshop (2026)',
+      description: 'Schedule, registration and templates for the 2nd internal CP2b Annual Workshop on December 10, 2026 at IE/UNICAMP.',
+    },
+  },
 };
 
 export { staticPublications as publications } from './generated/publications.js';
