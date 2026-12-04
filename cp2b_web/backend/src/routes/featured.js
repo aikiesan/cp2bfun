@@ -20,13 +20,14 @@ const router = Router();
  *  image  coluna da imagem do card.
  *  badge  expressão SQL do rótulo; um literal quando a tabela não tem badge.
  *  date   expressão SQL da data exibida; NULL quando não há o que mostrar.
+ *         Evento não tem date_display: formata o start_date (DD/MM/YYYY).
  */
 const TYPES = {
   news:        { table: 'news',            key: 'slug', image: 'image',       badge: 'badge', badgeColor: 'badge_color', date: 'date_display' },
   project:     { table: 'projects',        key: 'slug', image: 'image',       badge: 'badge', badgeColor: 'badge_color', date: 'date_display' },
   microscopio: { table: 'microscopio',     key: 'slug', image: 'image',       badge: 'badge', badgeColor: 'badge_color', date: 'date_display' },
   opportunity: { table: 'opportunities',   key: 'slug', image: 'image',       badge: 'badge', badgeColor: 'badge_color', date: 'date_display' },
-  event:       { table: 'events',          key: 'COALESCE(slug, id::text)', image: 'image',       badge: "'Evento'",  badgeColor: "'#00573A'", date: 'NULL' },
+  event:       { table: 'events',          key: 'COALESCE(slug, id::text)', image: 'image',       badge: "'Evento'",  badgeColor: "'#00573A'", date: "to_char(start_date, 'DD/MM/YYYY')" },
   // Sem slug: o clique leva à listagem, porque o conteúdo vive no PDF e no
   // Spotify, não numa página do site.
   boletim:     { table: 'boletins',        key: 'id::text', image: 'cover_image', badge: "'Boletim'", badgeColor: "'#1E3E4C'", date: 'NULL' },

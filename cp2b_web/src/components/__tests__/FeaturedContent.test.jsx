@@ -52,11 +52,49 @@ describe('FeaturedContent', () => {
     ['project', 'project', '/entrevistas/meu-slug'],
     ['microscopio', 'microscopio', '/microscopio/meu-slug'],
     ['opportunity', 'opportunity', '/oportunidades/meu-slug'],
+    ['boletim', 'boletim', '/boletins'],
+    ['podcast', 'podcast', '/podcast'],
   ])('links a %s headline to the correct route', (_label, contentType, expectedHref) => {
     const { container } = renderWithProviders(
       <FeaturedContent itemA={item({ content_type: contentType })} itemB={null} itemC={null} />
     );
     const anchor = container.querySelector('.featured-headline-large').closest('a');
     expect(anchor).toHaveAttribute('href', expectedHref);
+  });
+
+  it('links the II Workshop Anual event to its static page', () => {
+    const { container } = renderWithProviders(
+      <FeaturedContent
+        itemA={item({ slug: 'workshop-anual-2026', content_type: 'event', badge: 'Evento', badge_color: '#00573A', date_display: '10/12/2026' })}
+        itemB={null}
+        itemC={null}
+      />
+    );
+    const anchor = container.querySelector('.featured-headline-large').closest('a');
+    expect(anchor).toHaveAttribute('href', '/eventos/workshop-anual-2026');
+    expect(screen.getByText('10/12/2026')).toBeInTheDocument();
+  });
+
+  it('paints a hex badge_color inline instead of emitting an invalid bg-# class', () => {
+    renderWithProviders(
+      <FeaturedContent itemA={item({ badge: 'Evento', badge_color: '#00573A' })} itemB={null} itemC={null} />
+    );
+    const badge = screen.getByText('Evento');
+    expect(badge.className).not.toMatch(/bg-#/);
+    expect(badge.className).not.toMatch(/\bbg-primary\b/);
+    expect(badge.style.backgroundColor).toBe('rgb(0, 87, 58)');
+  });
+
+  it('keeps Bootstrap variants as bg- classes', () => {
+    renderWithProviders(<FeaturedContent itemA={item()} itemB={null} itemC={null} />);
+    expect(screen.getByText('Notícia').className).toMatch(/\bbg-success\b/);
+  });
+
+  it('omits the date line (and its calendar icon) when date_display is null', () => {
+    const { container } = renderWithProviders(
+      <FeaturedContent itemA={item({ content_type: 'boletim', date_display: null })} itemB={null} itemC={null} />
+    );
+    expect(container.querySelector('.featured-headline-date')).toBeNull();
+    expect(container.querySelector('.bi-calendar')).toBeNull();
   });
 });

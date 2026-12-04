@@ -1,6 +1,32 @@
 import { useState, useEffect } from 'react';
 import { Form, Button, Alert, Spinner, Card, Row, Col } from 'react-bootstrap';
 import { fetchNews, fetchProjects, fetchMicroscopia, fetchOpportunities, fetchBoletins, fetchPodcastEpisodes, fetchEvents, fetchFeaturedContent, updateFeaturedContent } from '../../services/api';
+import { featuredBadgeProps } from '../../utils/featuredBadge';
+
+// Boletim e podcast não têm slug — a listagem do admin e a gravação usam o id.
+const identifierOf = (item) => (item.slug ?? String(item.id));
+
+// Badge que /api/featured sintetiza para as tabelas sem badge
+// (backend/src/routes/featured.js). Repetido aqui só para o preview.
+const SYNTHETIC_BADGES = {
+  event: { label: 'Evento', color: '#00573A' },
+  boletim: { label: 'Boletim', color: '#1E3E4C' },
+  podcast: { label: 'Podcast', color: '#5CA032' },
+};
+
+// Evento não tem date_display: mostra o dia do start_date, como a home.
+const formatEventDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+};
+
+const optionLabel = (item) => {
+  const date = item.date_display || formatEventDate(item.start_date);
+  return date ? `${item.title_pt} (${date})` : item.title_pt;
+};
 
 const FeaturedContentManager = () => {
   const [allNews, setAllNews] = useState([]);
@@ -11,9 +37,6 @@ const FeaturedContentManager = () => {
   const [allPodcast, setAllPodcast] = useState([]);
   const [allEvents, setAllEvents] = useState([]);
   const [currentFeatured, setCurrentFeatured] = useState({ A: null, B: null, C: null });
-
-// Boletim e podcast não têm slug — a listagem do admin e a gravação usam o id.
-const identifierOf = (item) => (item.slug ?? String(item.id));
 
   // Each position has type and slug
   const [positionA, setPositionA] = useState({ type: '', slug: '' });
@@ -166,7 +189,7 @@ const identifierOf = (item) => (item.slug ?? String(item.id));
                     <option value="">-- Nenhum --</option>
                     {items.map((item) => (
                       <option key={identifierOf(item)} value={identifierOf(item)}>
-                        {item.title_pt} {item.date_display && `(${item.date_display})`}
+                        {optionLabel(item)}
                       </option>
                     ))}
                   </Form.Select>
@@ -262,13 +285,23 @@ const identifierOf = (item) => (item.slug ?? String(item.id));
             Representação aproximada do layout na página inicial.
           </Card.Text>
           {(() => {
+            // As listas vêm das rotas de cada seção, cruas: evento, boletim e
+            // podcast não têm badge nem date_display, e o boletim guarda a capa
+            // em cover_image. Aqui elas ganham a mesma forma que /api/featured
+            // devolve, para o preview bater com a home.
             const findItem = (pos) => {
               if (!pos.slug) return null;
-              return (itemsByType[pos.type] || []).find(i => i.slug === pos.slug);
+              const raw = (itemsByType[pos.type] || []).find((i) => identifierOf(i) === pos.slug);
+              if (!raw) return null;
+              const synthetic = SYNTHETIC_BADGES[pos.type];
+              return {
+                ...raw,
+                image: raw.image || raw.cover_image,
+                badge: raw.badge ?? synthetic?.label,
+                badge_color: raw.badge_color ?? synthetic?.color,
+                date_display: raw.date_display ?? formatEventDate(raw.start_date),
+              };
             };
-            const itemA = findItem(positionA);
-            const itemB = findItem(positionB);
-            const itemC = findItem(positionC);
 
             const overlayStyle = {
               position: 'absolute',
@@ -291,6 +324,7 @@ const identifierOf = (item) => (item.slug ?? String(item.id));
             };
 
             const cardBase = (item) => ({
+              flex: 1,
               position: 'relative',
               borderRadius: '6px',
               overflow: 'hidden',
@@ -300,78 +334,45 @@ const identifierOf = (item) => (item.slug ?? String(item.id));
               ...(item?.image ? {} : emptyStyle),
             });
 
-            return (
-              <div style={{ display: 'flex', gap: '6px', height: '280px' }}>
-                {/* Card A — portrait, left half */}
-                <div style={{ flex: 1, ...cardBase(itemA) }}>
-                  {itemA?.image ? (
+            const renderPreviewCard = (item, letter, large = false) => {
+              const badge = item ? featuredBadgeProps(item.badge_color) : null;
+              return (
+                <div style={cardBase(item)}>
+                  {item?.image ? (
                     <div style={overlayStyle}>
-                      {itemA.badge && (
-                        <span className={`badge bg-${itemA.badge_color || 'primary'} mb-1`} style={{ alignSelf: 'flex-start', fontSize: '0.65rem' }}>
-                          {itemA.badge}
+                      {item.badge && (
+                        <span
+                          className={`badge ${badge.bg ? `bg-${badge.bg}` : ''} mb-1`}
+                          style={{ alignSelf: 'flex-start', fontSize: '0.65rem', ...badge.style }}
+                        >
+                          {item.badge}
                         </span>
                       )}
-                      <div style={{ color: '#fff', fontWeight: '600', fontSize: '0.85rem', lineHeight: '1.3' }}>
-                        {itemA.title_pt}
+                      <div style={{ color: '#fff', fontWeight: '600', fontSize: large ? '0.85rem' : '0.8rem', lineHeight: '1.3' }}>
+                        {item.title_pt}
                       </div>
-                      {itemA.date_display && (
-                        <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.7rem', marginTop: '4px' }}>
-                          {itemA.date_display}
+                      {item.date_display && (
+                        <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: large ? '0.7rem' : '0.65rem', marginTop: large ? '4px' : '3px' }}>
+                          {item.date_display}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <span>Posição A vazia</span>
+                    <span>{item ? `${item.title_pt} (sem imagem)` : `Posição ${letter} vazia`}</span>
                   )}
                 </div>
+              );
+            };
+
+            return (
+              <div style={{ display: 'flex', gap: '6px', height: '320px' }}>
+                {/* Card A — portrait, left half */}
+                {renderPreviewCard(findItem(positionA), 'A', true)}
 
                 {/* Right half — Cards B and C stacked */}
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {/* Card B — landscape top */}
-                  <div style={{ flex: 1, ...cardBase(itemB) }}>
-                    {itemB?.image ? (
-                      <div style={overlayStyle}>
-                        {itemB.badge && (
-                          <span className={`badge bg-${itemB.badge_color || 'primary'} mb-1`} style={{ alignSelf: 'flex-start', fontSize: '0.65rem' }}>
-                            {itemB.badge}
-                          </span>
-                        )}
-                        <div style={{ color: '#fff', fontWeight: '600', fontSize: '0.8rem', lineHeight: '1.3' }}>
-                          {itemB.title_pt}
-                        </div>
-                        {itemB.date_display && (
-                          <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.65rem', marginTop: '3px' }}>
-                            {itemB.date_display}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <span>Posição B vazia</span>
-                    )}
-                  </div>
-
-                  {/* Card C — landscape bottom */}
-                  <div style={{ flex: 1, ...cardBase(itemC) }}>
-                    {itemC?.image ? (
-                      <div style={overlayStyle}>
-                        {itemC.badge && (
-                          <span className={`badge bg-${itemC.badge_color || 'primary'} mb-1`} style={{ alignSelf: 'flex-start', fontSize: '0.65rem' }}>
-                            {itemC.badge}
-                          </span>
-                        )}
-                        <div style={{ color: '#fff', fontWeight: '600', fontSize: '0.8rem', lineHeight: '1.3' }}>
-                          {itemC.title_pt}
-                        </div>
-                        {itemC.date_display && (
-                          <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.65rem', marginTop: '3px' }}>
-                            {itemC.date_display}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <span>Posição C vazia</span>
-                    )}
-                  </div>
+                  {renderPreviewCard(findItem(positionB), 'B')}
+                  {renderPreviewCard(findItem(positionC), 'C')}
                 </div>
               </div>
             );

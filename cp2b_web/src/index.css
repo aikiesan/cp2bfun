@@ -884,9 +884,12 @@ body.high-contrast .navbar .dropdown-item:hover {
 
 .featured-news-container {
   display: flex;
-  /* Mais baixos que antes: o topo da home divide a tela com a faixa do CP2b. */
-  height: min(52vh, 500px);
-  min-height: 400px;
+  /* Altura de vitrine: perto da que os destaques tinham antes da faixa do
+     CP2b entrar logo abaixo (1bc7746 baixou para 52vh/500px e eles perderam
+     presença). O skeleton de carregamento usa esta mesma classe, então não
+     há salto de layout. */
+  height: min(64vh, 620px);
+  min-height: 480px;
   gap: 1.5rem;
 }
 
@@ -974,7 +977,7 @@ body.high-contrast .navbar .dropdown-item:hover {
 }
 
 .featured-headline-large .featured-headline-content {
-  padding: 2rem;
+  padding: 2.25rem 2.5rem;
 }
 
 .featured-headline-small .featured-headline-content {
@@ -1018,7 +1021,7 @@ body.high-contrast .navbar .dropdown-item:hover {
 
 /* Typography - Enhanced for 100% visibility */
 .featured-headline-large h2 {
-  font-size: 2rem;
+  font-size: clamp(1.85rem, 1.2rem + 1.2vw, 2.35rem);
   font-weight: 600;
   margin-bottom: 1rem;
   line-height: 1.2;
@@ -1067,8 +1070,9 @@ body.high-contrast .navbar .dropdown-item:hover {
   }
 
   .featured-news-main {
-    aspect-ratio: 4 / 3;
-    max-height: 60vh;
+    aspect-ratio: 5 / 4;
+    min-height: 300px;
+    max-height: 62vh;
   }
 
   .featured-news-main .featured-headline {
