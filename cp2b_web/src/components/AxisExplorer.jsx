@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { sdgMap } from '../data/content';
 import { laboratories } from '../data/generated/laboratories';
+import { axisCompetencies } from '../data/generated/axisCompetencies';
+import { formatTrlTag } from './LabInfrastructure';
 import { axisTheme } from '../utils/axisTheme';
 import './AxisExplorer.css';
 
@@ -48,13 +50,18 @@ const paragraphs = (text) => String(text || '')
   .filter(Boolean);
 
 // Normaliza os três tipos de item numa linha: rótulo, título, corpo e rodapé.
-const toRow = (branchId, item) => {
+const toRow = (branchId, item, language, labels) => {
+  const lang = language === 'en' ? 'en' : 'pt';
   if (branchId === 'competencias') {
+    const area = item.area?.[lang] || item.area?.pt || null;
+    const competency = item.competency?.[lang] || item.competency?.pt || null;
+    const description = item.description?.[lang] || item.description?.pt || null;
+    const areaDesc = item.areaDescription?.[lang] || item.areaDescription?.pt || null;
+    const areaPrefix = labels?.areaPrefix || (lang === 'en' ? 'Area:' : 'Área de atuação:');
     return {
-      kicker: item.competency ? item.area : null,
-      title: item.competency || item.area,
-      text: item.definition,
-      foot: item.institution && { icon: 'bi-bank', text: item.institution },
+      kicker: competency ? area : null,
+      title: competency || area,
+      text: [description, areaDesc && `${areaPrefix} ${areaDesc}`].filter(Boolean),
     };
   }
   if (branchId === 'projetos') {
@@ -81,12 +88,15 @@ const toRow = (branchId, item) => {
     };
   }
   // Laboratório de bioprocessos: a linha leva à ficha dele em Infraestrutura
-  // e Soluções.
+  // e Soluções e exibe a faixa revisada de TRL a partir de lab.trl.
+  const lead = lab?.lead || item.lead;
+  const institution = lab?.institution || item.institution;
+  const trlTag = lab?.trl ? formatTrlTag(lab.trl, lang) : (item.trl || null);
   return {
     kicker: item.name ? item.acronym : null,
     title: item.name || item.acronym,
-    meta: [item.institution, item.lead].filter(Boolean).join(' · ') || null,
-    tag: item.trl || null,
+    meta: [institution, lead].filter(Boolean).join(' · ') || null,
+    tag: trlTag,
     href: lab ? `/solucoes?lab=${lab.slug}` : null,
   };
 };
@@ -94,7 +104,8 @@ const toRow = (branchId, item) => {
 // Completa a aba Infraestrutura com os laboratórios da planilha de
 // laboratórios (generated/laboratories.js) que atendem o eixo e que o
 // detalhamento gerado (axisDetails, de outra planilha) ainda não lista —
-// hoje, LESP e LABSOS no Eixo 8.
+// ex.: LPB no Eixo 2, LAERSIU no Eixo 5, LESP e LABSOS no Eixo 8.
+const labOrderIndex = new Map(laboratories.map((l, i) => [l.acronym, i]));
 const withLabs = (axisId, branches) => {
   if (!axisId) return branches;
   const infra = branches.find((b) => b.id === 'infra');
@@ -102,9 +113,14 @@ const withLabs = (axisId, branches) => {
   const missing = laboratories
     .filter((l) => l.axes.includes(String(axisId)) && !known.has(l.acronym))
     .map((l) => ({ acronym: l.acronym, name: l.name, institution: l.institution, lead: l.lead, trl: l.trlSuggested }));
-  if (!missing.length) return branches;
-  if (infra) return branches.map((b) => (b.id === 'infra' ? { ...b, items: [...b.items, ...missing] } : b));
-  return [...branches, { id: 'infra', items: missing }];
+  if (!missing.length && !infra) return branches;
+  const merged = [...(infra?.items || []), ...missing].sort((a, b) => {
+    const ia = labOrderIndex.has(a.acronym) ? labOrderIndex.get(a.acronym) : 999;
+    const ib = labOrderIndex.has(b.acronym) ? labOrderIndex.get(b.acronym) : 999;
+    return ia - ib;
+  });
+  if (infra) return branches.map((b) => (b.id === 'infra' ? { ...b, items: merged } : b));
+  return [...branches, { id: 'infra', items: merged }];
 };
 
 // ---------- uma linha ----------
@@ -163,24 +179,26 @@ const AxisText = ({ paras, labels }) => {
   );
 };
 
-const AxisExplorer = ({ axes, detailsById, language, labels }) => {
+const AxisExplorer = ({ axes, detailsById, competenciesById = axisCompetencies, language, labels }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const reduceMotion = useReducedMotion();
-  const branchMeta = BRANCH_META[language] || BRANCH_META.pt;
+  const lang = language === 'en' ? 'en' : 'pt';
+  const branchMeta = BRANCH_META[lang] || BRANCH_META.pt;
 
   const urlAxis = searchParams.get('eixo');
   const urlBranch = searchParams.get('ramo');
   const activeIndex = Math.max(0, axes.findIndex((a) => a.id === urlAxis));
   const activeAxis = axes[activeIndex];
+  const axisComp = activeAxis ? competenciesById[String(activeAxis.id)] : null;
+  const distinctiveText = axisComp?.distinctive?.[lang] || axisComp?.distinctive?.pt || null;
+  const distinctiveTitle = labels?.distinctiveTitle || (lang === 'en' ? 'Distinctive competency' : 'Competência distintiva');
 
-  const branches = useMemo(
-    () => withLabs(
-      activeAxis?.id,
-      ((activeAxis && (activeAxis.details || detailsById[activeAxis.id])) || [])
-        .filter((b) => !HIDDEN_BRANCHES.has(b.id) && b.items?.length),
-    ),
-    [activeAxis, detailsById]
-  );
+  const branches = useMemo(() => {
+    const rest = ((activeAxis && (activeAxis.details || detailsById[activeAxis.id])) || [])
+      .filter((b) => !HIDDEN_BRANCHES.has(b.id) && b.id !== 'competencias' && b.items?.length);
+    const comp = axisComp?.items?.length ? [{ id: 'competencias', items: axisComp.items }] : [];
+    return withLabs(activeAxis?.id, [...comp, ...rest]);
+  }, [activeAxis, detailsById, axisComp]);
   const activeBranch = branches.find((b) => b.id === urlBranch) || branches[0] || null;
 
   const [showAll, setShowAll] = useState(false);
@@ -275,7 +293,16 @@ const AxisExplorer = ({ axes, detailsById, language, labels }) => {
             </div>
           </div>
 
-          <AxisText key={key} paras={paragraphs(activeAxis.content)} labels={labels} />
+          <div className="axx-head__body">
+            <AxisText key={key} paras={paragraphs(activeAxis.content)} labels={labels} />
+
+            {distinctiveText && (
+              <blockquote className="axx-head__distinctive">
+                <span className="axx-head__label">{distinctiveTitle}</span>
+                <p>{distinctiveText}</p>
+              </blockquote>
+            )}
+          </div>
 
           {activeAxis.sdgs?.length > 0 && (
             <div className="axx-head__sdgs">
@@ -330,7 +357,7 @@ const AxisExplorer = ({ axes, detailsById, language, labels }) => {
                   <ItemRow
                     key={i}
                     id={`axx-row-${activeAxis.id}-${activeBranch.id}-${i}`}
-                    row={toRow(activeBranch.id, item)}
+                    row={toRow(activeBranch.id, item, lang, labels)}
                     open={openRow === i}
                     onToggle={() => setOpenRow((cur) => (cur === i ? null : i))}
                   />
