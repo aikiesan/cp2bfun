@@ -346,22 +346,24 @@ const Solucoes = () => {
       {/* Com movimento reduzido a página só esmaece, sem subir. */}
       <motion.div initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <Container className="pb-4 pb-md-5">
-          {/* Infraestrutura laboratorial: régua de TRL (sobre o hero) e painel
-              dos laboratórios de bioprocessos. */}
-          <LabInfrastructure language={language} onShowServices={showServices} />
-
-          {/* Portfólio integrado: serviços analíticos, consultorias e projetos
-              de P&D conjunta e escalonamento (esteira de TRL). */}
-          <SolutionsPortfolio language={language} />
-
-          {/* Seletor por maturidade: da demanda ao laboratório, ao eixo, aos
-              serviços e ao contato. */}
+          {/* Seletor por maturidade, logo depois do bloco de contato do hero e
+              no lugar do painel que sobe sobre ele: a pessoa parte da própria
+              demanda antes de ver a infraestrutura. */}
           <TrlMatcher
+            className="trl-match--lead"
             language={language}
             labels={t.matcherSection}
             countServices={countServicesAtTrl}
             onShowServices={showServicesAtTrl}
           />
+
+          {/* Infraestrutura laboratorial: régua de TRL (no fluxo), painel dos
+              laboratórios de bioprocessos e outros laboratórios da rede. */}
+          <LabInfrastructure language={language} onShowServices={showServices} overlapHero={false} />
+
+          {/* Portfólio integrado: serviços analíticos, consultorias e projetos
+              de P&D conjunta e escalonamento (esteira de TRL). */}
+          <SolutionsPortfolio language={language} />
 
           {/* Section 3: Technical Services with TRL Ranges. Recebe o foco dos
               botões que levam ao catálogo; o nome (aria-labelledby) é o que o

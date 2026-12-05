@@ -283,3 +283,17 @@ describe('Infraestrutura e Soluções — "Qual é o seu desafio?"', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
   });
 });
+
+describe('Solucoes — ordem das seções', () => {
+  it('"Qual é o seu desafio?" vem logo depois do hero, antes da régua de TRL dos laboratórios', () => {
+    renderWithProviders(<Solucoes />);
+    const matcher = document.querySelector('#qual-seu-desafio');
+    const ruler = document.querySelector('.lab-map');
+    expect(matcher).toHaveClass('trl-match--lead');
+    // O seletor é o painel que sobe sobre o hero; a régua segue no fluxo.
+    expect(ruler).toHaveClass('lab-map--flow');
+    expect(matcher.compareDocumentPosition(ruler) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const contact = document.querySelector('.page-hero nav');
+    expect(contact.compareDocumentPosition(matcher) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

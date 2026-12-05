@@ -480,7 +480,9 @@ const OtherLabCard = ({ lab, language, labels }) => {
   );
 };
 
-const LabInfrastructure = ({ language, onShowServices }) => {
+// overlapHero: a régua é o painel que sobe sobre o hero. Em /solucoes quem
+// faz esse papel é o seletor "Qual é o seu desafio?", e a régua segue no fluxo.
+const LabInfrastructure = ({ language, onShowServices, overlapHero = true }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { hash, key: locationKey } = useLocation();
   const reduceMotion = useReducedMotion();
@@ -530,8 +532,8 @@ const LabInfrastructure = ({ language, onShowServices }) => {
 
   return (
     <>
-      {/* ---------- régua de maturidade: painel sobre o hero ---------- */}
-      <section ref={mapRef} className="lab-map" aria-labelledby="lab-map-title" data-reveal={mapReveal}>
+      {/* ---------- régua de maturidade (painel sobre o hero, ou no fluxo) ---------- */}
+      <section ref={mapRef} className={`lab-map${overlapHero ? '' : ' lab-map--flow'}`} aria-labelledby="lab-map-title" data-reveal={mapReveal}>
         <header className="lab-head">
           <h2 id="lab-map-title">{labels.mapTitle}</h2>
           <p>{labels.mapSub}</p>

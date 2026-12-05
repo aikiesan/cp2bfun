@@ -20,7 +20,7 @@ import './TrlMatcher.css';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
-const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
+const TrlMatcher = ({ language, labels, countServices, onShowServices, className }) => {
   const [level, setLevel] = useState(null);
   const reduceMotion = useReducedMotion();
   const phases = trlPhases(language);
@@ -43,8 +43,9 @@ const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
     : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay: 0.08 + i * 0.07, ease: EASE_OUT_EXPO } });
 
   return (
-    <section className="trl-match" id="qual-seu-desafio" aria-labelledby="trl-match-title">
-      <header className="lab-head lab-head--left">
+    <section className={['trl-match', className].filter(Boolean).join(' ')} id="qual-seu-desafio" aria-labelledby="trl-match-title">
+      <header className="lab-head lab-head--left">
+
         <h2 id="trl-match-title">{labels.title}</h2>
         <p>{labels.subtitle}</p>
       </header>
