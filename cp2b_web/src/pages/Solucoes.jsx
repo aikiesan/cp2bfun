@@ -3,7 +3,7 @@ import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { pageSeo } from '../data/content';
+import { pageSeo, solucoesContact } from '../data/content';
 import { laboratories } from '../data/generated/laboratories';
 import { technicalServices } from '../data/generated/services';
 import SeoHead from '../components/SeoHead';
@@ -12,6 +12,7 @@ import LabInfrastructure, { shortAcronym } from '../components/LabInfrastructure
 import SolutionsPortfolio from '../components/SolutionsPortfolio';
 import ServiceGallery from '../components/ServiceGallery';
 import TrlMatcher from '../components/TrlMatcher';
+import './Solucoes.css';
 
 const labsWithServices = laboratories.filter(
   (lab) => technicalServices.some((s) => s.labAcronym === lab.acronym)
@@ -288,6 +289,18 @@ const Solucoes = () => {
   };
   // O botão "Limpar" some com o filtro; o foco passa ao catálogo para não se
   // perder no fim da página.
+  // Atalho do bloco de contato do hero: leva ao passo a passo "Por Onde
+  // Começar" e passa o foco para lá, como os botões que levam ao catálogo.
+  const funnelRef = useRef(null);
+  const goToFunnel = (event) => {
+    const el = funnelRef.current;
+    if (!el) return;
+    event.preventDefault();
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    el.focus({ preventScroll: true });
+  };
+  const contact = solucoesContact[language] || solucoesContact.pt;
+
   const clearTrlFilter = () => {
     setTrlFilter(null);
     if (servicesRef.current) servicesRef.current.focus({ preventScroll: true });
@@ -307,7 +320,28 @@ const Solucoes = () => {
         title={t.hero.title}
         subtitle={t.hero.subtitle}
         className="page-hero--overlap"
-      />
+      >
+        {/* Como falar com o CP2b, logo no topo: o hero recebe o bloco como
+            filho, para a régua de TRL continuar sobreposta a ele. */}
+        <nav className="sol-contact" aria-label={contact.groupLabel}>
+          <p className="sol-contact__lead" id="sol-contact-lead">{contact.lead}</p>
+          <div className="sol-contact__actions">
+            <Link to="/contato" className="sol-contact__btn sol-contact__btn--primary">
+              {contact.primary} <i className="bi bi-arrow-right" aria-hidden="true" />
+            </Link>
+            <a
+              href={`mailto:${solucoesContact.email}`}
+              className="sol-contact__btn sol-contact__btn--mail"
+              aria-label={`${contact.emailLabel} ${solucoesContact.email}`}
+            >
+              <i className="bi bi-envelope" aria-hidden="true" /> {solucoesContact.email}
+            </a>
+            <a href="#como-comecar" className="sol-contact__btn sol-contact__btn--outline" onClick={goToFunnel}>
+              {contact.howItWorks(t.funnelSection.steps.length)} <i className="bi bi-arrow-down-short" aria-hidden="true" />
+            </a>
+          </div>
+        </nav>
+      </PageHero>
 
       {/* Com movimento reduzido a página só esmaece, sem subir. */}
       <motion.div initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
@@ -457,10 +491,17 @@ const Solucoes = () => {
             </Row>
           </section>
 
-          {/* Section 5: Getting Started Funnel */}
-          <section className="mb-4 mb-md-5 pb-3 pb-md-4 pt-3 pt-md-4 border-top">
+          {/* Section 5: Getting Started Funnel. Destino do atalho "Como
+              funciona a parceria" do hero: recebe o foco ao chegar. */}
+          <section
+            id="como-comecar"
+            ref={funnelRef}
+            tabIndex={-1}
+            aria-labelledby="como-comecar-title"
+            className="mb-4 mb-md-5 pb-3 pb-md-4 pt-3 pt-md-4 border-top"
+          >
             <div className="text-center max-w-3xl mx-auto mb-4 mb-md-5">
-              <h2 className="fw-semibold fs-2 mb-2 mb-md-3">{t.funnelSection.title}</h2>
+              <h2 id="como-comecar-title" className="fw-semibold fs-2 mb-2 mb-md-3">{t.funnelSection.title}</h2>
               <p className="text-muted lead fs-6">{t.funnelSection.subtitle}</p>
             </div>
 

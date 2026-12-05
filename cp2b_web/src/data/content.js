@@ -1550,6 +1550,27 @@ export const homeContent = {
   },
 };
 
+// Bloco "como falar com o CP2b" no hero de /solucoes, antes da régua de TRL.
+// Também entra no HTML pré-renderizado da página (scripts/generate-seo.mjs).
+// Sem promessa de prazo de resposta: decisão do CP2b.
+export const solucoesContact = {
+  email: 'administrativo@cp2b.unicamp.br',
+  pt: {
+    groupLabel: 'Contato',
+    lead: 'Tem um desafio em biogás ou bioprodutos? Fale com o CP2b.',
+    primary: 'Fale conosco',
+    emailLabel: 'Enviar e-mail para',
+    howItWorks: (n) => `Como funciona a parceria (${n} passos)`,
+  },
+  en: {
+    groupLabel: 'Contact',
+    lead: 'Have a challenge in biogas or bioproducts? Talk to CP2b.',
+    primary: 'Contact us',
+    emailLabel: 'Send an e-mail to',
+    howItWorks: (n) => `How the partnership works (${n} steps)`,
+  },
+};
+
 // Faixa do PILAR-2b na home e em /eixos. Os rótulos dos links dizem o que a
 // página do outro lado tem ("potencial de biogás por município"), não só
 // "PILAR-2b": é o texto do link que conta ao Google do que trata a página de

@@ -21,6 +21,7 @@ import {
   getOpportunitiesFallback,
   generateSitemapXml,
   generateSeo,
+  buildSolucoesBlock,
   htmlToParagraphs,
   summarize,
   renderBody,
@@ -573,5 +574,20 @@ describe('Milestone M3: SEO, Schema.org JSON-LD, Sitemap & Meta Tags', () => {
     it('leaves a template without an empty root untouched', () => {
       expect(renderBody('<div id="app"></div>', '<p>x</p>')).toBe('<div id="app"></div>');
     });
+  });
+});
+
+describe('buildSolucoesBlock (/solucoes prerender)', () => {
+  it('opens with the contact block (lead, /contato and the main e-mail) and lists the other labs, LaSPE included', () => {
+    const html = buildSolucoesBlock();
+    expect(html.indexOf('Tem um desafio em biogás ou bioprodutos? Fale com o CP2b.')).toBeGreaterThan(-1);
+    expect(html.indexOf('<nav aria-label="Contato">')).toBeLessThan(html.indexOf('Laboratórios de bioprocessos'));
+    expect(html).toContain('<a href="/contato">Fale conosco</a>');
+    expect(html).toContain('<a href="mailto:administrativo@cp2b.unicamp.br">administrativo@cp2b.unicamp.br</a>');
+    expect(html).toContain('<h2>Outros laboratórios da rede</h2>');
+    expect(html).toContain('<strong>LaSPE</strong>');
+    expect(html).toContain('https://follegatti.wixsite.com/laspe');
+    expect(html).toContain('/eixos?eixo=8&amp;ramo=infra#explorar-eixos');
+    expect(html).not.toMatch(/Resposta em até/i);
   });
 });

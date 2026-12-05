@@ -30,7 +30,7 @@ import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pageSeo, researchAxes, newsItems, projectsItems, pilarBand, homeContent } from '../src/data/content.js';
+import { pageSeo, researchAxes, newsItems, projectsItems, pilarBand, homeContent, solucoesContact } from '../src/data/content.js';
 import { laboratories } from '../src/data/generated/laboratories.js';
 import { technicalServices } from '../src/data/generated/services.js';
 import { solutionsPortfolio } from '../src/data/solutionsPortfolio.js';
@@ -253,6 +253,12 @@ export function buildSolucoesBlock() {
     return `<li><strong>${escapeHtml(l.acronym)}</strong>: ${escapeHtml(name)}${escapeHtml(pending)} — ${escapeHtml(meta)}. ${escapeHtml(text)}${escapeHtml(lines)}${link}</li>`;
   }).join('\n');
 
+  // Bloco de contato do hero: frase de abertura, /contato e o e-mail.
+  const contact = solucoesContact.pt;
+  const contactHtml = `<nav aria-label="${escapeHtml(contact.groupLabel)}">${p(contact.lead)}<ul>`
+    + `<li>${a('/contato', contact.primary)}</li>`
+    + `<li>${a(`mailto:${solucoesContact.email}`, solucoesContact.email)}</li></ul></nav>`;
+
   const portfolio = solutionsPortfolio;
   const intro = portfolio.intro.pt;
   const groupsHtml = portfolio.groups.map((g) => {
@@ -265,6 +271,7 @@ export function buildSolucoesBlock() {
   ).join('\n');
 
   return [
+    contactHtml,
     `<section><h2>Laboratórios de bioprocessos</h2><ul>\n${labsHtml}\n</ul></section>`,
     `<section><h2>Outros laboratórios da rede</h2><ul>\n${otherLabsHtml}\n</ul></section>`,
     `<section><h2>${escapeHtml(intro.title)}</h2>\n${p(intro.subtitle)}\n${p(intro.lead)}\n${groupsHtml}\n</section>`,
