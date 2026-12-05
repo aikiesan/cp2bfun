@@ -133,18 +133,23 @@ describe('Tier 1 — Data Synchronization', () => {
     expect(coordinatorsFlat.some((n) => n.includes('Natalia Molina Cetrulo'))).toBe(true);
   });
 
-  it('synchronizes the 3 core bioprocess laboratories in generated/laboratories.js', () => {
+  it('synchronizes the 5 core bioprocess laboratories in generated/laboratories.js', () => {
     const core = laboratories.filter((l) => l.group === 'bioprocessos');
-    expect(core).toHaveLength(3);
+    expect(core).toHaveLength(5);
 
     const acronyms = core.map((l) => l.acronym);
     expect(acronyms.some((a) => a.includes('CEMARA'))).toBe(true);
+    expect(acronyms.some((a) => a.includes('LPB'))).toBe(true);
     expect(acronyms.some((a) => a.includes('CP2b Lab'))).toBe(true);
+    expect(acronyms.some((a) => a.includes('LAERSIU'))).toBe(true);
     expect(acronyms.some((a) => a.includes('PPBIOEN'))).toBe(true);
 
     core.forEach((lab) => {
-      expect(lab.trl.min).toBeLessThanOrEqual(lab.trl.focus);
-      expect(lab.trl.focus).toBeLessThanOrEqual(lab.trl.max);
+      expect(lab.trl.min).toBeLessThanOrEqual(lab.trl.max);
+      if (lab.trl.focus != null) {
+        expect(lab.trl.min).toBeLessThanOrEqual(lab.trl.focus);
+        expect(lab.trl.focus).toBeLessThanOrEqual(lab.trl.max);
+      }
       expect(lab).toHaveProperty('name');
       expect(lab).toHaveProperty('institution');
       expect(lab).toHaveProperty('lead');
@@ -154,8 +159,8 @@ describe('Tier 1 — Data Synchronization', () => {
     });
   });
 
-  it('synchronizes exactly 15 technical services with valid TRL ranges in generated/services.js', () => {
-    expect(technicalServices).toHaveLength(15);
+  it('synchronizes exactly 17 technical services with valid TRL ranges in generated/services.js', () => {
+    expect(technicalServices).toHaveLength(17);
 
     technicalServices.forEach((service, index) => {
       expect(service.id).toBe(index + 1);
@@ -166,7 +171,7 @@ describe('Tier 1 — Data Synchronization', () => {
       expect(service).toHaveProperty('trlMin');
       expect(service).toHaveProperty('trlMax');
       expect(service.trlMin).toBeGreaterThanOrEqual(2);
-      expect(service.trlMax).toBeLessThanOrEqual(6);
+      expect(service.trlMax).toBeLessThanOrEqual(5);
       expect(service.trlMin).toBeLessThanOrEqual(service.trlMax);
 
       expect(service.pt).toHaveProperty('title');
@@ -178,10 +183,12 @@ describe('Tier 1 — Data Synchronization', () => {
     const cemaraServices = technicalServices.filter((s) => s.labAcronym.includes('CEMARA'));
     const cp2bLabServices = technicalServices.filter((s) => s.labAcronym === 'CP2b Lab');
     const ppbioenServices = technicalServices.filter((s) => s.labAcronym === 'PPBIOEN');
+    const laersiuServices = technicalServices.filter((s) => s.labAcronym === 'LAERSIU');
 
     expect(cemaraServices).toHaveLength(5);
     expect(cp2bLabServices).toHaveLength(5);
     expect(ppbioenServices).toHaveLength(5);
+    expect(laersiuServices).toHaveLength(2);
   });
 
   it('verifies team data includes researchers and coordinators in teamByAxis.js', () => {

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, within } from '@testing-library/react';
 
 // jsdom não tem layout nem rolagem: "na tela" e a preferência de movimento
 // vêm daqui.
@@ -28,10 +29,12 @@ const giveLayout = () =>
 beforeEach(() => {
   motion.inView = false;
   motion.reduce = false;
+  window.history.pushState({}, '', '/solucoes');
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  window.history.pushState({}, '', '/');
 });
 
 describe('LabInfrastructure — régua de TRL', () => {
@@ -57,11 +60,69 @@ describe('LabInfrastructure — régua de TRL', () => {
     expect(ruler()).not.toHaveAttribute('data-reveal');
   });
 
-  it('orders the rows, so the bars grow one laboratory after another', () => {
+  it('orders the 5 bioprocess rows, so the bars grow one laboratory after another', () => {
     renderWithProviders(<LabInfrastructure language="pt" />);
     const rows = [...document.querySelectorAll('.lab-trl__row')];
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(5);
     rows.forEach((row, i) => expect(row.style.getPropertyValue('--i')).toBe(String(i)));
+
+    const railTabs = [...document.querySelectorAll('.lab-rail__tab')];
+    expect(railTabs).toHaveLength(5);
+    expect(railTabs.map((t) => t.querySelector('.lab-rail__acr').textContent)).toEqual([
+      'CEMARA',
+      'LPB',
+      'CP2b Lab',
+      'LAERSIU',
+      'PPBIOEN',
+    ]);
+  });
+
+  it('renders dashed extensions for CP2b Lab (5) and PPBIOEN (6), and omits focus for LPB and LAERSIU', () => {
+    renderWithProviders(<LabInfrastructure language="pt" />);
+    const rows = [...document.querySelectorAll('.lab-trl__row')];
+    const rowByAcr = Object.fromEntries(
+      rows.map((r) => [r.querySelector('.lab-trl__acr').textContent, r])
+    );
+
+    // PPBIOEN: TRL 4–5 com extensão condicional em 6 e foco em 5
+    const ppExt = rowByAcr.PPBIOEN.querySelector('.lab-trl__ext');
+    expect(ppExt).not.toBeNull();
+    expect(ppExt.style.gridColumn).toBe('6 / 7');
+    expect(ppExt).toHaveAttribute('title', 'condicional');
+    expect(rowByAcr.PPBIOEN.querySelector('.lab-trl__focus')).not.toBeNull();
+    expect(rowByAcr.PPBIOEN).toHaveAttribute('aria-label', 'PPBIOEN: TRL 4–5, condicional até 6, foco TRL 5');
+
+    // CP2b Lab: TRL 3–4 tangenciando 5 e foco em 4
+    const cp2bExt = rowByAcr['CP2b Lab'].querySelector('.lab-trl__ext');
+    expect(cp2bExt).not.toBeNull();
+    expect(cp2bExt.style.gridColumn).toBe('5 / 6');
+    expect(cp2bExt).toHaveAttribute('title', 'tangencia');
+
+    // LPB e LAERSIU: sem marcador de foco
+    expect(rowByAcr.LPB.querySelector('.lab-trl__focus')).toBeNull();
+    expect(rowByAcr.LAERSIU.querySelector('.lab-trl__focus')).toBeNull();
+  });
+
+  it('shows LPB research-only note, CP2b contact and TRL note without a services button', () => {
+    window.history.pushState({}, '', '/solucoes?lab=lpb&aba=maturidade');
+    renderWithProviders(<LabInfrastructure language="pt" onShowServices={vi.fn()} />);
+    const panel = document.getElementById('lab-panel');
+    expect(panel).toHaveTextContent('Lucas Tadeu Fuess');
+    expect(panel.querySelector('.lab-services-link')).toBeNull();
+    expect(panel.querySelector('.lab-services-note')).toHaveTextContent(
+      /sem prestação direta de serviços rotineiros terceirizados/i
+    );
+    expect(panel).toHaveTextContent(/escala de bancada, com mínima simulação/i);
+  });
+
+  it('hides empty tabs for LAERSIU and falls back when ?aba= points to a hidden tab', () => {
+    window.history.pushState({}, '', '/solucoes?lab=laersiu&aba=competencia');
+    renderWithProviders(<LabInfrastructure language="pt" />);
+    const seg = document.querySelector('.lab-seg');
+    const tabBtns = within(seg).getAllByRole('button');
+    expect(tabBtns.map((b) => b.textContent)).toEqual(['Maturidade']);
+    expect(tabBtns[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Prova de conceito analítica\/experimental/i)).toBeInTheDocument();
   });
 
   it('keeps the three phase bands exactly where they were', () => {
@@ -86,12 +147,14 @@ describe('LabInfrastructure — régua de TRL', () => {
 });
 
 describe('LabInfrastructure — helpers shared with the TRL matcher', () => {
-  it('finds, for each level, the bioprocess labs whose range covers it', () => {
+  it('finds, for each level, the bioprocess labs in range plus conditional extensions', () => {
     for (let n = 1; n <= 9; n += 1) {
-      const expected = laboratories
-        .filter((l) => l.group === 'bioprocessos' && l.trl.min <= n && n <= l.trl.max)
-        .map((l) => l.slug);
-      expect(labsAtTrl(n).map((l) => l.slug)).toEqual(expected);
+      const bio = laboratories.filter((l) => l.group === 'bioprocessos');
+      const inRange = bio.filter((l) => l.trl.min <= n && n <= l.trl.max).map((l) => ({ slug: l.slug, conditional: false }));
+      const extended = bio
+        .filter((l) => !(l.trl.min <= n && n <= l.trl.max) && l.trl.extension?.level === n)
+        .map((l) => ({ slug: l.slug, conditional: true }));
+      expect(labsAtTrl(n).map((l) => ({ slug: l.slug, conditional: l.conditional }))).toEqual([...inRange, ...extended]);
     }
   });
 

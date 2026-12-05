@@ -59,11 +59,13 @@ describe('Tier 4 — Real-World Application Scenarios', () => {
 
     // Step 2: Verify technical services with TRL are present
     const servicesCount = technicalServices.length;
-    expect(servicesCount).toBe(15);
+    expect(servicesCount).toBe(17);
 
-    // Step 3: Verify the 3 laboratories are present in the solutions catalog
+    // Step 3: Verify the 5 bioprocess laboratories are present
     expect(laboratories.map((l) => l.name)).toContain('CP2b Lab');
     expect(laboratories.map((l) => l.name)).toContain('CEMARA');
+    expect(laboratories.map((l) => l.name)).toContain('Laboratório de Processos Biológicos');
+    expect(laboratories.map((l) => l.name)).toContain('Laboratório Analítico e Experimental de Resíduos Sólidos Industriais e Urbanos');
     expect(laboratories.map((l) => l.name)).toContain('Planta Piloto para Bioenergia');
   });
 
@@ -145,7 +147,7 @@ describe('Tier 4 — Real-World Application Scenarios', () => {
 
     // 3. Check static data completeness
     expect(researchAxes.pt.length).toBe(8);
-    expect(laboratories.filter((l) => l.group === 'bioprocessos').length).toBe(3);
-    expect(technicalServices.length).toBe(15);
+    expect(laboratories.filter((l) => l.group === 'bioprocessos').length).toBe(5);
+    expect(technicalServices.length).toBe(17);
   });
 });

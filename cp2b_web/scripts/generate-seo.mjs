@@ -235,7 +235,8 @@ export function buildSolucoesBlock() {
       : '';
     const trl = l.trl ? `TRL ${l.trl.min}–${l.trl.max}${ext}` : '';
     const role = l.networkRole?.pt ? ` — ${l.networkRole.pt.title}: ${l.networkRole.pt.text}` : '';
-    return `<li>${a(`/solucoes?lab=${l.slug}#laboratorios`, `${l.acronym} (${l.institution})`)}: ${escapeHtml(l.name)}${trl ? ` · ${escapeHtml(trl)}` : ''}${escapeHtml(role)}</li>`;
+    const shortAcr = l.acronym.replace(/\s*\(.*?\)\s*/g, '').trim();
+    return `<li>${a(`/solucoes?lab=${l.slug}#laboratorios`, `${shortAcr} (${l.institution})`)}: ${escapeHtml(l.name)}${trl ? ` · ${escapeHtml(trl)}` : ''}${escapeHtml(role)}</li>`;
   }).join('\n');
 
   const portfolio = solutionsPortfolio;

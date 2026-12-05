@@ -17,7 +17,11 @@ import { formatFormulas } from '../../utils/formatFormulas';
 // O esperado é calculado aqui, direto dos dados gerados da planilha, e não
 // pelos helpers do componente: se a conta do componente mudar, o teste acusa.
 const short = (acronym) => acronym.replace(/\s*\(.*?\)\s*/g, '').trim();
-const expectedLabs = (n) => laboratories.filter((l) => l.group === 'bioprocessos' && l.trl && l.trl.min <= n && n <= l.trl.max);
+const bioLabs = laboratories.filter((l) => l.group === 'bioprocessos' && l.trl);
+const expectedLabs = (n) => [
+  ...bioLabs.filter((l) => l.trl.min <= n && n <= l.trl.max).map((l) => ({ ...l, conditional: false })),
+  ...bioLabs.filter((l) => !(l.trl.min <= n && n <= l.trl.max) && l.trl.extension?.level === n).map((l) => ({ ...l, conditional: true })),
+];
 const expectedServices = (n) => technicalServices.filter((s) => s.trlMin <= n && n <= s.trlMax);
 
 const results = () => document.querySelector('.trl-match__result');
@@ -80,7 +84,7 @@ describe('Infraestrutura e Soluções — "Qual é o seu desafio?"', () => {
     expect(live()).toHaveTextContent('TRL 8 · Demonstração e mercado: nenhum laboratório, nenhum serviço');
   });
 
-  it.each([2, 3, 4, 5, 6])('TRL %i: lists exactly the core labs whose range covers it, and counts the services', async (n) => {
+  it.each([2, 3, 4, 5])('TRL %i: lists the core labs (including extensions) and counts the services', async (n) => {
     renderWithProviders(<Solucoes />);
     pick(n);
     expect(screen.getByRole('button', { name: new RegExp(`^TRL ${n}:`) })).toHaveAttribute('aria-pressed', 'true');
@@ -98,11 +102,38 @@ describe('Infraestrutura e Soluções — "Qual é o seu desafio?"', () => {
       expect(card).toHaveTextContent(`TRL ${labs[i].trl.min}–${labs[i].trl.max}`);
       // O selo de foco só aparece no nível de maior concentração do laboratório.
       expect(Boolean(card.querySelector('.trl-match__focus'))).toBe(labs[i].trl.focus === n);
+      expect(Boolean(card.querySelector('.trl-match__cond'))).toBe(labs[i].conditional);
     });
 
     const count = expectedServices(n).length;
     expect(results().querySelector('.trl-match__count')).toHaveTextContent(`${count}`);
     expect(within(results()).getByRole('button', { name: `Ver os ${count} serviços` })).toBeInTheDocument();
+  });
+
+  it('matches exact expected labs at TRL 2 (CEMARA, LPB), TRL 3 (CEMARA, LPB, CP2b Lab, LAERSIU) and TRL 6 (PPBIOEN conditional, 0 services)', async () => {
+    renderWithProviders(<Solucoes />);
+
+    pick(2);
+    await waitFor(() => {
+      expect([...results().querySelectorAll('.trl-match__lab-acr')].map((e) => e.textContent)).toEqual(['CEMARA', 'LPB']);
+    });
+
+    pick(3);
+    await waitFor(() => {
+      expect([...results().querySelectorAll('.trl-match__lab-acr')].map((e) => e.textContent)).toEqual([
+        'CEMARA',
+        'LPB',
+        'CP2b Lab',
+        'LAERSIU',
+      ]);
+    });
+
+    pick(6);
+    await waitFor(() => {
+      expect([...results().querySelectorAll('.trl-match__lab-acr')].map((e) => e.textContent)).toEqual(['PPBIOEN']);
+    });
+    expect(results().querySelector('.trl-match__cond')).toHaveTextContent('condicional');
+    expect(within(results()).getByText('Nenhum serviço técnico do catálogo cobre este nível.')).toBeInTheDocument();
   });
 
   it('links each lab axis chip to /eixos?eixo=N#explorar-eixos', async () => {
@@ -143,24 +174,24 @@ describe('Infraestrutura e Soluções — "Qual é o seu desafio?"', () => {
     renderWithProviders(<Solucoes />);
     expect(catalogTitles()).toHaveLength(technicalServices.length);
 
-    pick(6);
-    const at6 = expectedServices(6);
-    fireEvent.click(await within(results()).findByRole('button', { name: `Ver os ${at6.length} serviços` }));
+    pick(5);
+    const at5 = expectedServices(5);
+    fireEvent.click(await within(results()).findByRole('button', { name: `Ver os ${at5.length} serviços` }));
 
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
     // O foco do teclado acompanha a rolagem até o catálogo, que tem nome: é
     // o que o leitor de tela anuncia ao chegar.
     expect(document.activeElement).toBe(document.getElementById('servicos'));
     expect(document.activeElement).toHaveAccessibleName('Serviços Técnicos Especializados');
-    await waitFor(() => expect(catalogTitles()).toEqual(titlesOf(at6)));
+    await waitFor(() => expect(catalogTitles()).toEqual(titlesOf(at5)));
 
     // O filtro ativo fica à vista, com o número do que está sendo mostrado.
     const status = document.querySelector('.svc-trl-status');
     expect(status).toHaveAttribute('aria-live', 'polite');
-    expect(status).toHaveTextContent('TRL 6');
-    expect(status).toHaveTextContent(`${at6.length} de ${technicalServices.length} serviços`);
+    expect(status).toHaveTextContent('TRL 5');
+    expect(status).toHaveTextContent(`${at5.length} de ${technicalServices.length} serviços`);
 
-    const clear = screen.getByRole('button', { name: 'Limpar o filtro TRL 6' });
+    const clear = screen.getByRole('button', { name: 'Limpar o filtro TRL 5' });
     clear.focus();
     fireEvent.click(clear);
     await waitFor(() => expect(catalogTitles()).toHaveLength(technicalServices.length));
@@ -184,11 +215,11 @@ describe('Infraestrutura e Soluções — "Qual é o seu desafio?"', () => {
 
   it('says so when the combination of laboratory and TRL has no service', async () => {
     renderWithProviders(<Solucoes />);
-    pick(6);
-    fireEvent.click(await within(results()).findByRole('button', { name: `Ver os ${expectedServices(6).length} serviços` }));
+    pick(5);
+    fireEvent.click(await within(results()).findByRole('button', { name: `Ver os ${expectedServices(5).length} serviços` }));
     const labFilter = screen.getByRole('group', { name: 'Filtrar por laboratório' });
     fireEvent.click(within(labFilter).getByRole('button', { name: 'CEMARA' }));
-    expect(expectedServices(6).filter((s) => s.labAcronym.includes('CEMARA'))).toHaveLength(0);
+    expect(expectedServices(5).filter((s) => s.labAcronym.includes('CEMARA'))).toHaveLength(0);
     await waitFor(() => expect(catalogTitles()).toHaveLength(0));
     expect(screen.getByText('Nenhum serviço técnico deste laboratório cobre o nível de TRL escolhido.')).toBeInTheDocument();
   });

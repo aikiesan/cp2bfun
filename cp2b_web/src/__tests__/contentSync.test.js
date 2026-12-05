@@ -119,16 +119,16 @@ describe('Milestone M1 Content and Data Synchronization', () => {
       expect(luciana.direction).toBe(false);
     });
 
-    it('includes the 5 laboratories (3 bioprocess, 2 public policy) and 15 technical services', () => {
-      // Aba 'Laboratórios' da planilha atualizada: os 3 laboratórios centrais
-      // de bioprocessos mais LESP e LABSOS (Eixo 8). A linha de observação
-      // 'EIXO 1 | NÃO SE APLICA' não vira laboratório.
-      expect(laboratories).toHaveLength(5);
+    it('includes the 7 laboratories (5 bioprocess, 2 public policy) and 17 technical services', () => {
+      // Aba 'Laboratórios' da planilha FINAL: os 5 laboratórios de bioprocessos
+      // em ordem crescente de TRL mais LESP e LABSOS (Eixo 8). A linha de
+      // observação 'EIXO 1 | NÃO SE APLICA' não vira laboratório.
+      expect(laboratories).toHaveLength(7);
       const byGroup = (g) => laboratories.filter(l => l.group === g).map(l => l.acronym);
-      expect(byGroup('bioprocessos')).toEqual(['CEMARA (UNIFAL)', 'CP2b Lab', 'PPBIOEN']);
+      expect(byGroup('bioprocessos')).toEqual(['CEMARA (UNIFAL)', 'LPB', 'CP2b Lab', 'LAERSIU', 'PPBIOEN']);
       expect(byGroup('sociedade')).toEqual(['LESP', 'LABSOS']);
       expect(laboratories.some(l => /^eixo/i.test(l.acronym))).toBe(false);
-      expect(technicalServices).toHaveLength(15);
+      expect(technicalServices).toHaveLength(17);
       technicalServices.forEach(service => {
         expect(service.pt.title).toBeTruthy();
         expect(service.en.title).toBeTruthy();
