@@ -23,4 +23,9 @@ describe('serviceVisuals', () => {
         expect(existsSync(resolve(process.cwd(), 'public', `.${v.image}`)), v.image).toBe(true);
       });
   });
+
+  it('reuses the CEMARA illustrations for the two LAERSIU services of the same process', () => {
+    expect(serviceVisuals[16].image).toBe(serviceVisuals[3].image);
+    expect(serviceVisuals[17].image).toBe(serviceVisuals[4].image);
+  });
 });
