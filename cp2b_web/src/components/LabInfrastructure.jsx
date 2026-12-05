@@ -5,6 +5,7 @@ import { researchAxes } from '../data/content';
 import { laboratories } from '../data/generated/laboratories';
 import { technicalServices } from '../data/generated/services';
 import useScrollReveal from '../hooks/useScrollReveal';
+import { inTrlRange, inTrlExtension, extensionCaption, formatTrlTag } from '../utils/trl';
 import './LabInfrastructure.css';
 
 // Infraestrutura laboratorial do CP2b, na página Infraestrutura e Soluções.
@@ -23,6 +24,13 @@ import './LabInfrastructure.css';
 // Estado na URL: ?lab=<slug>&aba=<id>. Assim o detalhamento dos eixos e links
 // externos abrem direto no laboratório certo.
 
+// Contagens pequenas por extenso no texto corrido ("cinco laboratórios").
+const NUMBER_WORDS = {
+  pt: ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'],
+  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+};
+const numberWord = (n, lang) => (NUMBER_WORDS[lang] || NUMBER_WORDS.pt)[n] ?? String(n);
+
 const LABELS = {
   pt: {
     mapEyebrow: 'Da bancada ao piloto',
@@ -34,11 +42,11 @@ const LABELS = {
     legendFocus: 'Foco',
     focus: 'foco',
     extensionKind: { tangent: 'tangencia', conditional: 'condicional' },
-    extensionCaption: (ext) => (ext.kind === 'tangent' ? `tangencia ${ext.level}` : `${ext.level} condicional`),
+    extensionCaption: (ext) => extensionCaption(ext, 'pt'),
     extensionAria: (ext) => (ext.kind === 'tangent' ? `tangencia TRL ${ext.level}` : `condicional até ${ext.level}`),
     bioEyebrow: 'Bioprocessos',
     bioTitle: 'Laboratórios de bioprocessos',
-    bioSub: 'Da descoberta microbiana ao escalonamento em planta piloto: cinco laboratórios complementares para biogás e bioprodutos.',
+    bioSub: (n) => `Da descoberta microbiana ao escalonamento em planta piloto: ${numberWord(n, 'pt')} laboratórios complementares para biogás e bioprodutos.`,
     labsNav: 'Laboratórios',
     networkRole: 'Papel na rede',
     lead: 'Responsável',
@@ -72,11 +80,11 @@ const LABELS = {
     legendFocus: 'Focus',
     focus: 'focus',
     extensionKind: { tangent: 'touches', conditional: 'conditional' },
-    extensionCaption: (ext) => (ext.kind === 'tangent' ? `touches ${ext.level}` : `${ext.level} conditional`),
+    extensionCaption: (ext) => extensionCaption(ext, 'en'),
     extensionAria: (ext) => (ext.kind === 'tangent' ? `touches TRL ${ext.level}` : `conditional to ${ext.level}`),
     bioEyebrow: 'Bioprocesses',
     bioTitle: 'Bioprocess laboratories',
-    bioSub: 'From microbial discovery to pilot-plant scale-up: five complementary laboratories for biogas and bioproducts.',
+    bioSub: (n) => `From microbial discovery to pilot-plant scale-up: ${numberWord(n, 'en')} complementary laboratories for biogas and bioproducts.`,
     labsNav: 'Laboratories',
     networkRole: 'Role in the network',
     lead: 'Lead',
@@ -119,21 +127,12 @@ const servicesOf = (lab) => technicalServices.filter((s) => s.labAcronym === lab
 // PPBIOEN condicional até 6) são verificadas separadamente. As três fases têm
 // três níveis cada (1–3, 4–6, 7–9). A régua, o medidor da ficha e o seletor
 // "Qual é o seu desafio?" de /solucoes (TrlMatcher) usam estas mesmas contas.
-const inTrlRange = (n, trl) => Boolean(trl) && n >= trl.min && n <= trl.max;
-const inTrlExtension = (n, trl) => Boolean(trl?.extension && trl.extension.level === n);
 const phasesOf = (labels) => labels.phases.map((name, i) => ({ name, from: i * 3 + 1, to: i * 3 + 3 }));
 const trlPhases = (language) => phasesOf(LABELS[language] || LABELS.pt);
 const labsAtTrl = (n) => [
   ...bioLabs.filter((l) => inTrlRange(n, l.trl)).map((l) => ({ ...l, conditional: false })),
   ...bioLabs.filter((l) => !inTrlRange(n, l.trl) && inTrlExtension(n, l.trl)).map((l) => ({ ...l, conditional: true })),
 ];
-
-const formatTrlTag = (trl, language = 'pt') => {
-  if (!trl) return null;
-  const labels = LABELS[language] || LABELS.pt;
-  const base = `TRL ${trl.min}–${trl.max}`;
-  return trl.extension ? `${base} (${labels.extensionCaption(trl.extension)})` : base;
-};
 
 const availableTabsFor = (lab) => TABS.filter((id) => {
   if (id === 'competencia') return (lab.competencyIntro?.length > 0) || (lab.criteria?.length > 0);
@@ -406,6 +405,8 @@ const LabDossier = ({ activeSlug, activeTab, onSelect, onShowServices, language,
           ) : null}
         </motion.aside>
 
+        {/* Sem nenhuma aba com conteúdo, a ficha fica só com a coluna lateral. */}
+        {tabs.length > 0 && (
         <div className="lab-main">
           <div className="lab-seg" role="group" aria-label={shortAcronym(lab.acronym)} style={{ '--n': tabs.length }}>
             {tabs.map((id) => (
@@ -430,6 +431,7 @@ const LabDossier = ({ activeSlug, activeTab, onSelect, onShowServices, language,
             <TabContent tab={tab} lab={lab} labels={labels} />
           </motion.div>
         </div>
+        )}
       </div>
     </div>
   );
@@ -545,7 +547,7 @@ const LabInfrastructure = ({ language, onShowServices, overlapHero = true }) => 
       <section className="lab-section" id="laboratorios" ref={dossierRef} aria-labelledby="lab-bio-title">
         <header className="lab-head lab-head--left">
           <h2 id="lab-bio-title">{labels.bioTitle}</h2>
-          <p>{labels.bioSub}</p>
+          <p>{labels.bioSub(bioLabs.length)}</p>
         </header>
         <LabDossier
           activeSlug={activeSlug}

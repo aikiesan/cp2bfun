@@ -67,7 +67,7 @@ const SolutionsPortfolio = ({ language }) => {
                             {trl}
                           </span>
                         )}
-                        <span className="sol-port__chips" aria-label={intro.labsLabel}>
+                        <span className="sol-port__chips" role="group" aria-label={intro.labsLabel}>
                           {item.chips.map((chip) => {
                             const note = chip.note ? (chip.note[lang] || chip.note.pt) : null;
                             const label = note ? `${chip.label} (${note})` : chip.label;
@@ -92,7 +92,7 @@ const SolutionsPortfolio = ({ language }) => {
         })}
       </div>
 
-      <div className="sol-port__network" aria-labelledby="sol-port-net-title">
+      <section className="sol-port__network" aria-labelledby="sol-port-net-title">
         <div className="sol-port__net-head">
           <span className="lab-kicker">{intro.networkEyebrow}</span>
           <h3 id="sol-port-net-title">{intro.networkTitle}</h3>
@@ -119,7 +119,7 @@ const SolutionsPortfolio = ({ language }) => {
             ))}
           </ol>
         </div>
-      </div>
+      </section>
     </section>
   );
 };

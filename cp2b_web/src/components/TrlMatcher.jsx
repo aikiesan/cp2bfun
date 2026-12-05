@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import CountUp from './CountUp';
-import { AxisChips, labsAtTrl, trlPhases, shortAcronym, formatTrlTag } from './LabInfrastructure';
+import { AxisChips, labsAtTrl, trlPhases, shortAcronym } from './LabInfrastructure';
+import { formatTrlTag } from '../utils/trl';
 import './TrlMatcher.css';
 
 // "Qual é o seu desafio?" — a jornada problema → eixo → solução → parceiro de

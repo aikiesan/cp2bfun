@@ -238,7 +238,7 @@ def split_equipment(raw):
     raw = norm_na(raw)
     if not raw:
         return []
-    items = [i.strip() for i in re.split(r'[;,]|\.\s+', str(raw)) if i.strip()]
+    items = [i.strip() for i in re.split(r'[;,]|\.\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])', str(raw)) if i.strip()]
     return [i[0].upper() + i[1:] for i in items]
 
 

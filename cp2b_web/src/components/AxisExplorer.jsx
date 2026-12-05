@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { sdgMap } from '../data/content';
 import { laboratories } from '../data/generated/laboratories';
 import { axisCompetencies } from '../data/generated/axisCompetencies';
-import { formatTrlTag } from './LabInfrastructure';
+import { formatTrlTag } from '../utils/trl';
 import { axisTheme } from '../utils/axisTheme';
 import './AxisExplorer.css';
 

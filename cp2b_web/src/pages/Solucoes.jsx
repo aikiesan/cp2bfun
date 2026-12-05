@@ -287,8 +287,6 @@ const Solucoes = () => {
     setActiveLabFilter('all');
     scrollToServices();
   };
-  // O botão "Limpar" some com o filtro; o foco passa ao catálogo para não se
-  // perder no fim da página.
   // Atalho do bloco de contato do hero: leva ao passo a passo "Por Onde
   // Começar" e passa o foco para lá, como os botões que levam ao catálogo.
   const funnelRef = useRef(null);
@@ -301,6 +299,8 @@ const Solucoes = () => {
   };
   const contact = solucoesContact[language] || solucoesContact.pt;
 
+  // O botão "Limpar" some com o filtro; o foco passa ao catálogo para não se
+  // perder no fim da página.
   const clearTrlFilter = () => {
     setTrlFilter(null);
     if (servicesRef.current) servicesRef.current.focus({ preventScroll: true });

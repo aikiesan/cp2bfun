@@ -1365,11 +1365,11 @@ export const pageSeo = {
   solucoes: {
     pt: {
       title: 'Infraestrutura e Soluções',
-      description: 'Laboratórios do CP2b da bancada à planta piloto (TRL 2 a 5, com extensão condicional ao TRL 6), serviços técnicos, P&D cooperativo, licenciamento de tecnologia e capacitação em biogás e bioprodutos.',
+      description: 'Laboratórios do CP2b da bancada à planta piloto (TRL 2–5): serviços técnicos, P&D cooperativo, licenciamento e capacitação em biogás e bioprodutos.',
     },
     en: {
       title: 'Infrastructure and Solutions',
-      description: 'CP2b laboratories from bench to pilot plant (TRL 2 to 5, with conditional extension to TRL 6), technical services, cooperative R&D, technology licensing and training in biogas and bioproducts.',
+      description: 'CP2b laboratories from bench to pilot plant (TRL 2–5): technical services, cooperative R&D, technology licensing and training in biogas and bioproducts.',
     },
   },
   capacitacao: {
