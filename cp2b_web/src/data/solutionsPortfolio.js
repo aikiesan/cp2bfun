@@ -6,6 +6,12 @@
 // ou ao Eixo 8 em /eixos para LESP e LABSOS. "Atlas do Biogás" é texto sem
 // link até haver rota própria.
 
+import { laboratories } from './generated/laboratories.js';
+
+// O número de laboratórios do texto de abertura vem dos dados, para não
+// desatualizar quando a rede crescer.
+const nLabs = laboratories.length;
+
 export const solutionsPortfolio = {
   intro: {
     pt: {
@@ -14,7 +20,7 @@ export const solutionsPortfolio = {
       subtitle:
         'O portfólio do CP2b funciona como uma esteira integrada, com portões de decisão, que distingue o TRL da tecnologia do cliente do método analítico usado.',
       lead:
-        'Articulando 7 unidades entre UNICAMP, UNIFAL e USP, o CP2b cobre com segurança do TRL 2 ao TRL 5 (com extensão condicional ao TRL 6 na planta piloto), mitigando o risco tecnológico na travessia do "Vale da Morte" da inovação e reduzindo custos de transação para empresas e órgãos públicos.',
+        `Articulando ${nLabs} laboratórios entre UNICAMP, UNIFAL e USP, o CP2b cobre com segurança do TRL 2 ao TRL 5 (com extensão condicional ao TRL 6 na planta piloto), mitigando o risco tecnológico na travessia do "Vale da Morte" da inovação e reduzindo custos de transação para empresas e órgãos públicos.`,
       trlLabel: 'Faixa de maturidade',
       labsLabel: 'Unidades envolvidas',
       networkEyebrow: 'Competência essencial da rede',
@@ -27,7 +33,7 @@ export const solutionsPortfolio = {
       subtitle:
         'The CP2b portfolio works as an integrated pipeline with decision gates, separating the readiness level of the partner’s technology from the analytical method applied.',
       lead:
-        'Connecting 7 units across UNICAMP, UNIFAL, and USP, CP2b reliably spans TRL 2 to TRL 5 (with conditional extension to TRL 6 at the pilot plant), lowering technological risk across the innovation "Valley of Death" and reducing transaction costs for companies and public agencies.',
+        `Connecting ${nLabs} laboratories across UNICAMP, UNIFAL, and USP, CP2b reliably spans TRL 2 to TRL 5 (with conditional extension to TRL 6 at the pilot plant), lowering technological risk across the innovation "Valley of Death" and reducing transaction costs for companies and public agencies.`,
       trlLabel: 'Readiness gate',
       labsLabel: 'Participating units',
       networkEyebrow: 'Network core competency',

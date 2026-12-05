@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/utils';
 import AxisExplorer from '../AxisExplorer';
@@ -147,6 +147,36 @@ describe('AxisExplorer', () => {
     const laersiuLink = screen.getByRole('link', { name: /Laboratório Analítico e Experimental de Resíduos Sólidos/ });
     expect(laersiuLink).toHaveAttribute('href', '/solucoes?lab=laersiu');
     expect(laersiuLink).toHaveTextContent('TRL 3–4');
+  });
+
+  it('lists LaSPE inline under Axis 5 (no /solucoes link) with the "TRL em levantamento" tag', async () => {
+    const user = userEvent.setup();
+    const axis5 = [{ id: '5', title: 'Eixo 5 – Inovação em Bioprodutos', content: '', sdgs: [] }];
+    window.history.pushState({}, '', '/eixos?eixo=5&ramo=infra');
+    const { unmount } = renderWithProviders(
+      <AxisExplorer axes={axis5} detailsById={{}} competenciesById={{}} language="pt" labels={labels} />
+    );
+    expect(document.querySelector('a[href="/solucoes?lab=laspe"]')).toBeNull();
+    const laspe = screen.getByRole('button', { name: /Laboratório de Engenharia de Separação e Purificação/ });
+    expect(laspe).toHaveTextContent('LaSPE');
+    expect(laspe).toHaveTextContent('Poli/USP · Luis Alberto Follegatti Romero');
+    expect(laspe).toHaveTextContent('TRL em levantamento');
+    await user.click(laspe);
+    const body = document.querySelector('.axx-row__body');
+    expect(body).toHaveTextContent(/upgrading do biogás a biometano/);
+    expect(body).toHaveTextContent('Purificação de biogás · Separação líquido-líquido');
+    const site = within(body).getByRole('link', { name: /Site do laboratório/ });
+    expect(site).toHaveAttribute('href', 'https://follegatti.wixsite.com/laspe');
+    expect(site).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    // LAERSIU, no mesmo eixo, continua levando à ficha em /solucoes.
+    expect(screen.getByRole('link', { name: /Laboratório Analítico e Experimental de Resíduos Sólidos/ })).toHaveAttribute('href', '/solucoes?lab=laersiu');
+    unmount();
+
+    renderWithProviders(
+      <AxisExplorer axes={axis5} detailsById={{}} competenciesById={{}} language="en" labels={labels} />
+    );
+    const laspeEn = screen.getByRole('button', { name: /Laboratory of Separation and Purification Engineering/ });
+    expect(laspeEn).toHaveTextContent('TRL being assessed');
   });
 
   it('lists the Axis 8 public policy labs (LESP, LABSOS) under Infrastructure, with their mission', async () => {

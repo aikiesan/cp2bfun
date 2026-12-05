@@ -146,6 +146,65 @@ describe('LabInfrastructure — régua de TRL', () => {
   });
 });
 
+describe('LabInfrastructure — outros laboratórios da rede', () => {
+  const block = () => document.getElementById('outros-laboratorios');
+  const cardOf = (acr) => [...block().querySelectorAll('.lab-other')]
+    .find((c) => c.querySelector('.lab-other__acr').textContent === acr);
+
+  it('keeps LaSPE out of the ruler and the rail, which still have 5 rows', () => {
+    renderWithProviders(<LabInfrastructure language="pt" />);
+    expect(document.querySelectorAll('.lab-trl__row')).toHaveLength(5);
+    expect(document.querySelectorAll('.lab-rail__tab')).toHaveLength(5);
+    expect(document.querySelector('.lab-map')).not.toHaveTextContent('LaSPE');
+    expect(document.getElementById('laboratorios')).not.toHaveTextContent('LaSPE');
+  });
+
+  it('renders 3 cards (LaSPE, LESP, LABSOS) under "Outros laboratórios da rede"', () => {
+    renderWithProviders(<LabInfrastructure language="pt" />);
+    expect(within(block()).getByRole('heading', { level: 2, name: 'Outros laboratórios da rede' })).toBeInTheDocument();
+    expect([...block().querySelectorAll('.lab-other__acr')].map((e) => e.textContent)).toEqual(['LaSPE', 'LESP', 'LABSOS']);
+  });
+
+  it('shows LaSPE with the pending badge, research lines, axis 5 and an external site link', () => {
+    renderWithProviders(<LabInfrastructure language="pt" />);
+    const laspe = cardOf('LaSPE');
+    expect(laspe).toHaveTextContent('Laboratório de Engenharia de Separação e Purificação');
+    expect(laspe).toHaveTextContent('Poli/USP · Luis Alberto Follegatti Romero');
+    expect(laspe.querySelector('.lab-other__pending')).toHaveTextContent('Dados em atualização');
+    expect(laspe.querySelector('.lab-other__pending .bi-hourglass-split')).not.toBeNull();
+    expect(within(laspe).getByRole('link', { name: 'Eixo 5' })).toHaveAttribute('href', '/eixos?eixo=5#explorar-eixos');
+    expect([...laspe.querySelectorAll('.lab-other__lines li')]).toHaveLength(6);
+    expect(laspe).toHaveTextContent('Captura de CO₂ supercrítico');
+    // Sem TRL, equipamentos ou serviços inventados.
+    expect(laspe).not.toHaveTextContent(/TRL/);
+    const site = within(laspe).getByRole('link', { name: /Site do laboratório/ });
+    expect(site).toHaveAttribute('href', 'https://follegatti.wixsite.com/laspe');
+    expect(site).toHaveAttribute('target', '_blank');
+    expect(site).toHaveAttribute('rel', expect.stringContaining('noopener'));
+  });
+
+  it('links LESP and LABSOS to Axis 8 with their mission statement', () => {
+    renderWithProviders(<LabInfrastructure language="pt" />);
+    ['LESP', 'LABSOS'].forEach((acr) => {
+      const card = cardOf(acr);
+      expect(card.querySelector('.lab-other__pending')).toBeNull();
+      expect(within(card).getByRole('link', { name: /Ver no Eixo 8/ })).toHaveAttribute('href', '/eixos?eixo=8&ramo=infra#explorar-eixos');
+    });
+    expect(cardOf('LESP')).toHaveTextContent(/Produzir, divulgar e aplicar conhecimento/);
+  });
+
+  it('speaks English: official LaSPE name, summary and badge', () => {
+    renderWithProviders(<LabInfrastructure language="en" />);
+    expect(within(block()).getByRole('heading', { level: 2, name: 'Other laboratories in the network' })).toBeInTheDocument();
+    const laspe = cardOf('LaSPE');
+    expect(laspe).toHaveTextContent('Laboratory of Separation and Purification Engineering');
+    expect(laspe).toHaveTextContent(/upgrading biogas to high-quality biomethane/);
+    expect(laspe.querySelector('.lab-other__pending')).toHaveTextContent('Data being updated');
+    expect(within(laspe).getByRole('link', { name: /Laboratory website/ })).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(within(cardOf('LESP')).getByRole('link', { name: /See in Axis 8/ })).toBeInTheDocument();
+  });
+});
+
 describe('LabInfrastructure — helpers shared with the TRL matcher', () => {
   it('finds, for each level, the bioprocess labs in range plus conditional extensions', () => {
     for (let n = 1; n <= 9; n += 1) {
@@ -155,6 +214,13 @@ describe('LabInfrastructure — helpers shared with the TRL matcher', () => {
         .filter((l) => !(l.trl.min <= n && n <= l.trl.max) && l.trl.extension?.level === n)
         .map((l) => ({ slug: l.slug, conditional: true }));
       expect(labsAtTrl(n).map((l) => ({ slug: l.slug, conditional: l.conditional }))).toEqual([...inRange, ...extended]);
+    }
+  });
+
+  it('never returns LaSPE (or any lab outside the TRL pipeline) at any level', () => {
+    for (let n = 1; n <= 9; n += 1) {
+      expect(labsAtTrl(n).map((l) => l.slug)).not.toContain('laspe');
+      labsAtTrl(n).forEach((l) => expect(l.group).toBe('bioprocessos'));
     }
   });
 

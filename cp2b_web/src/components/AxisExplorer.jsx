@@ -49,6 +49,12 @@ const paragraphs = (text) => String(text || '')
   .map((line) => line.trim().replace(SDG_SENTENCE, '').trim())
   .filter(Boolean);
 
+// Rótulos das linhas de laboratório fora da esteira de TRL (LaSPE).
+const LAB_ROW_LABELS = {
+  pt: { trlPending: 'TRL em levantamento', labSite: 'Site do laboratório', newTab: '(abre em nova aba)' },
+  en: { trlPending: 'TRL being assessed', labSite: 'Laboratory website', newTab: '(opens in a new tab)' },
+};
+
 // Normaliza os três tipos de item numa linha: rótulo, título, corpo e rodapé.
 const toRow = (branchId, item, language, labels) => {
   const lang = language === 'en' ? 'en' : 'pt';
@@ -73,9 +79,27 @@ const toRow = (branchId, item, language, labels) => {
     };
   }
   const lab = laboratories.find((l) => l.acronym === item.acronym);
-  // Laboratórios de ciências sociais aplicadas (LESP, LABSOS) não estão na
-  // página de serviços laboratoriais: a descrição deles vive aqui, na linha.
-  if (lab && lab.group === 'sociedade') {
+  // Laboratórios fora da esteira de TRL não têm ficha no painel de
+  // /solucoes (?lab= cairia na ficha do CEMARA): a descrição deles vive aqui,
+  // na linha. LaSPE (Eixo 5) ainda não está na planilha: resumo e linhas de
+  // pesquisa do site público, e a faixa de TRL em levantamento.
+  if (lab && lab.group !== 'bioprocessos' && lab.summary) {
+    const name = (lang === 'pt' && lab.namePt) || lab.name;
+    const lines = lab.researchLines?.[lang] || lab.researchLines?.pt || [];
+    return {
+      kicker: lab.acronym,
+      title: name,
+      meta: [lab.institution, lab.lead].filter(Boolean).join(' · '),
+      tag: LAB_ROW_LABELS[lang].trlPending,
+      text: lab.summary[lang] || lab.summary.pt,
+      foot: [
+        lines.length > 0 && { icon: 'bi-bullseye', text: lines.join(' · ') },
+        lab.website && { icon: 'bi-box-arrow-up-right', text: LAB_ROW_LABELS[lang].labSite, href: lab.website, newTab: LAB_ROW_LABELS[lang].newTab },
+      ].filter(Boolean),
+    };
+  }
+  // Laboratórios de ciências sociais aplicadas (LESP, LABSOS).
+  if (lab && lab.group !== 'bioprocessos') {
     return {
       kicker: lab.acronym,
       title: lab.name,
@@ -155,7 +179,14 @@ const ItemRow = ({ row, open, onToggle, id }) => {
         <div className="axx-row__body" id={id}>
           {[].concat(row.text || []).map((t, i) => <p key={i}>{t}</p>)}
           {[].concat(row.foot || []).map((f) => (
-            <p key={f.text} className="axx-row__foot"><i className={`bi ${f.icon}`} aria-hidden="true" /> {f.text}</p>
+            <p key={f.text} className="axx-row__foot">
+              <i className={`bi ${f.icon}`} aria-hidden="true" />{' '}
+              {f.href ? (
+                <a href={f.href} target="_blank" rel="noopener noreferrer">
+                  {f.text}{f.newTab && <span className="visually-hidden"> {f.newTab}</span>}
+                </a>
+              ) : f.text}
+            </p>
           ))}
         </div>
       )}

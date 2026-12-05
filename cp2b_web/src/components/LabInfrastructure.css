@@ -510,6 +510,107 @@
    é destino de navegação, não controle, e dispensa o contorno. */
 #servicos:focus { outline: none; }
 
+/* ---------- outros laboratórios da rede ---------- */
+/* Cartões compactos com o mesmo fundo e filete da ficha (lab-aside). Uma
+   coluna até o lg, três a partir dele; nada rola na horizontal. */
+.lab-others {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lab-other {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--lab-pad);
+  background: var(--lab-tint);
+  border: 1px solid var(--lab-hair);
+  border-radius: var(--radius-2xl);
+}
+
+.lab-other__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.lab-other__acr {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--lab-ink);
+  margin: 0;
+}
+
+.lab-other__pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  background: var(--bg-surface);
+  border: 1px dashed var(--lab-hair);
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.lab-other__meta { margin: 0.2rem 0 0.6rem; font-size: 0.8rem; color: var(--text-secondary); }
+
+.lab-other__text {
+  margin: 0.8rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--gray-700);
+}
+
+.lab-other__lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.lab-other__lines li {
+  padding: 0.15rem 0.55rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.lab-other__foot { margin-top: auto; padding-top: 0.9rem; }
+
+.lab-other__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--lab-ink);
+  text-decoration: none;
+}
+
+.lab-other__link:hover { text-decoration: underline; }
+.lab-other__link:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+#outros-laboratorios .lab-note { margin-top: 0.85rem; }
+
+@media (min-width: 992px) {
+  .lab-others { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* ---------- tablet ---------- */
 @media (max-width: 991.98px) {
   .lab-panel { grid-template-columns: minmax(0, 1fr); }

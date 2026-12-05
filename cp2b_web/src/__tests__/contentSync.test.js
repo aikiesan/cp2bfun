@@ -119,14 +119,19 @@ describe('Milestone M1 Content and Data Synchronization', () => {
       expect(luciana.direction).toBe(false);
     });
 
-    it('includes the 7 laboratories (5 bioprocess, 2 public policy) and 17 technical services', () => {
+    it('includes the 8 laboratories (5 bioprocess, LaSPE, 2 public policy) and 17 technical services', () => {
       // Aba 'Laboratórios' da planilha FINAL: os 5 laboratórios de bioprocessos
-      // em ordem crescente de TRL mais LESP e LABSOS (Eixo 8). A linha de
-      // observação 'EIXO 1 | NÃO SE APLICA' não vira laboratório.
-      expect(laboratories).toHaveLength(7);
+      // em ordem crescente de TRL mais LESP e LABSOS (Eixo 8). LaSPE ainda não
+      // está na planilha e entra por EXTRA_LABS. A linha de observação
+      // 'EIXO 1 | NÃO SE APLICA' não vira laboratório.
+      expect(laboratories).toHaveLength(8);
+      expect(laboratories.map(l => l.slug)).toEqual(['cemara', 'lpb', 'cp2b-lab', 'laersiu', 'ppbioen', 'laspe', 'lesp', 'labsos']);
       const byGroup = (g) => laboratories.filter(l => l.group === g).map(l => l.acronym);
       expect(byGroup('bioprocessos')).toEqual(['CEMARA (UNIFAL)', 'LPB', 'CP2b Lab', 'LAERSIU', 'PPBIOEN']);
+      expect(byGroup('separacao')).toEqual(['LaSPE']);
       expect(byGroup('sociedade')).toEqual(['LESP', 'LABSOS']);
+      const laspe = laboratories.find(l => l.slug === 'laspe');
+      expect(laspe).toMatchObject({ trl: null, servicesOffered: false, dataStatus: 'pending', axes: ['5'], equipment: [], infrastructure: null });
       expect(laboratories.some(l => /^eixo/i.test(l.acronym))).toBe(false);
       expect(technicalServices).toHaveLength(17);
       technicalServices.forEach(service => {

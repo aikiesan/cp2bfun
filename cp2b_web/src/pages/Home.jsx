@@ -4,11 +4,6 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { homeContent, researchAxes } from '../data/content';
 import { laboratories } from '../data/generated/laboratories';
-
-// "Laboratórios centrais" são os de bioprocessos (os que têm faixa de TRL e
-// serviços técnicos). LESP e LABSOS, do Eixo 8, também estão na planilha,
-// mas são núcleos de ciências sociais aplicadas e não entram nessa conta.
-const coreLaboratories = laboratories.filter((l) => l.group === 'bioprocessos');
 import { technicalServices } from '../data/generated/services';
 import { useLanguage } from '../context/LanguageContext';
 import api, { fetchFeaturedContent, fetchFeaturedVideos } from '../services/api';
@@ -60,7 +55,8 @@ const Home = () => {
       { key: 'axes', value: researchAxes.pt.length, label: t.stats.axes },
       { key: 'researchers', value: profile.team, label: t.stats.researchers },
       { key: 'institutions', value: institutions.size, label: t.stats.institutions },
-      { key: 'laboratories', value: coreLaboratories.length, label: t.stats.laboratories },
+      // Todos os laboratórios da rede (bioprocessos, LaSPE, LESP e LABSOS).
+      { key: 'laboratories', value: laboratories.length, label: t.stats.laboratories },
       { key: 'services', value: technicalServices.length, label: t.stats.services },
     ];
   }, [t, roster]);

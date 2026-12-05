@@ -31,6 +31,14 @@ describe('SolutionsPortfolio ("Como podemos ajudar")', () => {
     expect(screen.getByText('Any TRL')).toBeInTheDocument();
   });
 
+  it('says the network articulates 8 laboratories, in pt and en', () => {
+    const { unmount } = renderWithProviders(<SolutionsPortfolio language="pt" />);
+    expect(document.body).toHaveTextContent('Articulando 8 laboratórios entre UNICAMP, UNIFAL e USP');
+    unmount();
+    renderWithProviders(<SolutionsPortfolio language="en" />);
+    expect(document.body).toHaveTextContent('Connecting 8 laboratories across UNICAMP, UNIFAL, and USP');
+  });
+
   it('links lab chips to /solucoes?lab= (and LESP/LABSOS to /eixos?eixo=8) while Atlas do Biogás is plain text', () => {
     renderWithProviders(<SolutionsPortfolio language="pt" />);
     const labLinks = [...document.querySelectorAll('a.sol-port__chip')].map((a) => a.getAttribute('href'));

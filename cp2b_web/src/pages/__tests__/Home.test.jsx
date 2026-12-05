@@ -287,12 +287,30 @@ describe('Home — institutional layer', () => {
       String(researchAxes.pt.length),
       String(computeTeamProfile(roster).team),
       String(institutions.size),
-      String(laboratories.filter((l) => l.group === 'bioprocessos').length),
+      String(laboratories.length),
       String(technicalServices.length),
     ]);
 
     // Guard the intent: a placeholder institution must never be counted.
     expect(institutions.has('-')).toBe(false);
+  });
+
+  it('counts all 8 laboratories in the network, labelled as such in pt and en', async () => {
+    const statFor = (container, label) => [...container.querySelectorAll('.home-stat')]
+      .find((s) => s.querySelector('.home-stat-label')?.textContent === label);
+
+    const { container, unmount } = renderWithProviders(<Home />);
+    await screen.findByText(homeContent.pt.stats.title);
+    expect(homeContent.pt.stats.laboratories).toBe('Laboratórios na rede');
+    expect(statFor(container, 'Laboratórios na rede').querySelector('.home-stat-value')).toHaveTextContent('8');
+    unmount();
+
+    localStorage.setItem('cp2b_lang', 'en');
+    const en = renderWithProviders(<Home />);
+    await screen.findByText(homeContent.en.stats.title);
+    expect(statFor(en.container, 'Laboratories in the network').querySelector('.home-stat-value')).toHaveTextContent('8');
+    expect(homeContent.pt.solutions.labsLabel).toBe('laboratórios na rede');
+    expect(homeContent.en.solutions.labsLabel).toBe('laboratories in the network');
   });
 
   it('counts the team from the same roster as /equipe when the API answers', async () => {

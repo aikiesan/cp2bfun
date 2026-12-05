@@ -344,6 +344,8 @@ button.axx-row__head:focus-visible { outline: none; box-shadow: var(--focus-ring
 }
 
 .axx-row__foot i { color: var(--cp2b-verde); margin-right: 0.15rem; }
+.axx-row__foot a { color: var(--axx-ink); font-weight: 600; }
+.axx-row__foot a:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
 
 .axx-empty { margin: 0; color: var(--text-secondary); }
 

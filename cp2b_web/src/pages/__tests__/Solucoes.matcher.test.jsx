@@ -136,6 +136,17 @@ describe('Infraestrutura e Soluções — "Qual é o seu desafio?"', () => {
     expect(within(results()).getByText('Nenhum serviço técnico do catálogo cobre este nível.')).toBeInTheDocument();
   });
 
+  it('never offers LaSPE, which has no TRL range yet, at any level', async () => {
+    renderWithProviders(<Solucoes />);
+    for (let n = 1; n <= 9; n += 1) {
+      pick(n);
+      await waitFor(() => {
+        expect(live()).toHaveTextContent(`TRL ${n}`);
+      });
+      expect([...results().querySelectorAll('.trl-match__lab-acr')].map((e) => e.textContent)).not.toContain('LaSPE');
+    }
+  });
+
   it('links each lab axis chip to /eixos?eixo=N#explorar-eixos', async () => {
     renderWithProviders(<Solucoes />);
     pick(4);

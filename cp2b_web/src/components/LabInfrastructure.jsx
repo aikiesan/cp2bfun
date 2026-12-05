@@ -12,11 +12,13 @@ import './LabInfrastructure.css';
 // estratégica (src/data/generated/laboratories.js) — nada aqui é digitado à
 // mão, para a página não divergir da fonte oficial.
 //
-// Dois blocos: a régua de maturidade (TRL 1–9) e o painel dos laboratórios de
-// bioprocessos. A página trata de serviço e atividade laboratorial; LESP e
-// LABSOS (Eixo 8, ciências sociais aplicadas) ficam no detalhamento do eixo em
-// /eixos. Os serviços técnicos não se repetem aqui: o painel leva ao catálogo
-// da própria página (onShowServices), já filtrado pelo laboratório.
+// Três blocos: a régua de maturidade (TRL 1–9), o painel dos laboratórios de
+// bioprocessos e "Outros laboratórios da rede" — os que ficam fora da esteira
+// de TRL (LaSPE, separação e purificação; LESP e LABSOS, Eixo 8, ciências
+// sociais aplicadas), em cartões compactos que levam ao site do laboratório ou
+// ao detalhamento do eixo em /eixos. Os serviços técnicos não se repetem aqui:
+// o painel leva ao catálogo da própria página (onShowServices), já filtrado
+// pelo laboratório.
 //
 // Estado na URL: ?lab=<slug>&aba=<id>. Assim o detalhamento dos eixos e links
 // externos abrem direto no laboratório certo.
@@ -52,6 +54,13 @@ const LABELS = {
     trlJustification: 'Justificativa por nível',
     approach: 'Como atua',
     ptNotice: null,
+    otherTitle: 'Outros laboratórios da rede',
+    otherSub: 'Separação e purificação, políticas públicas e sustentabilidade: laboratórios que completam a rede do CP2b fora da esteira de TRL.',
+    pending: 'Dados em atualização',
+    researchLines: 'Linhas de pesquisa',
+    labSite: 'Site do laboratório',
+    newTab: '(abre em nova aba)',
+    seeAxis: (id) => `Ver no Eixo ${id}`,
   },
   en: {
     mapEyebrow: 'From bench to pilot',
@@ -83,11 +92,20 @@ const LABELS = {
     trlJustification: 'Rationale by level',
     approach: 'How it works',
     ptNotice: 'Laboratory descriptions are shown in Portuguese, as registered in the CP2b strategic plan.',
+    otherTitle: 'Other laboratories in the network',
+    otherSub: 'Separation and purification, public policy and sustainability: laboratories that complete the CP2b network outside the TRL pipeline.',
+    pending: 'Data being updated',
+    researchLines: 'Research lines',
+    labSite: 'Laboratory website',
+    newTab: '(opens in a new tab)',
+    seeAxis: (id) => `See in Axis ${id}`,
   },
 };
 
 const TABS = ['competencia', 'maturidade', 'estrategia'];
 const bioLabs = laboratories.filter((l) => l.group === 'bioprocessos');
+// Fora da esteira de TRL: sem faixa, sem régua e sem seletor de TRL.
+const otherLabs = laboratories.filter((l) => l.group !== 'bioprocessos');
 
 const shortAcronym = (acronym) => String(acronym || '').replace(/\s*\(.*?\)\s*/g, '').trim();
 const axisTitle = (lang, id) => {
@@ -417,6 +435,51 @@ const LabDossier = ({ activeSlug, activeTab, onSelect, onShowServices, language,
   );
 };
 
+// ---------- outros laboratórios da rede (fora da esteira de TRL) ----------
+// LaSPE ainda não está na planilha: resumo e linhas de pesquisa do site
+// público, com o aviso "dados em atualização". LESP e LABSOS mostram a missão
+// e levam ao detalhamento do eixo em /eixos.
+const OtherLabCard = ({ lab, language, labels }) => {
+  const lang = language === 'en' ? 'en' : 'pt';
+  const name = (lang === 'pt' && lab.namePt) || lab.name;
+  const summary = lab.summary ? (lab.summary[lang] || lab.summary.pt) : lab.mission?.statement;
+  const lines = lab.researchLines ? (lab.researchLines[lang] || lab.researchLines.pt) : [];
+  const axisId = lab.axes[0];
+  return (
+    <li className="lab-other">
+      <div className="lab-other__head">
+        <h3 className="lab-other__acr">{shortAcronym(lab.acronym)}</h3>
+        {lab.dataStatus === 'pending' && (
+          <span className="lab-other__pending">
+            <i className="bi bi-hourglass-split" aria-hidden="true" /> {labels.pending}
+          </span>
+        )}
+      </div>
+      <p className="lab-aside__name">{name}</p>
+      <p className="lab-other__meta">{[lab.institution, lab.lead].filter(Boolean).join(' · ')}</p>
+      <AxisChips lab={lab} language={language} labels={labels} />
+      {summary && <p className="lab-other__text">{summary}</p>}
+      {lines.length > 0 && (
+        <ul className="lab-other__lines" aria-label={labels.researchLines}>
+          {lines.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      )}
+      <div className="lab-other__foot">
+        {lab.website ? (
+          <a href={lab.website} target="_blank" rel="noopener noreferrer" className="lab-other__link">
+            {labels.labSite} <i className="bi bi-box-arrow-up-right" aria-hidden="true" />
+            <span className="visually-hidden"> {labels.newTab}</span>
+          </a>
+        ) : axisId ? (
+          <Link to={`/eixos?eixo=${axisId}&ramo=infra#explorar-eixos`} className="lab-other__link">
+            {labels.seeAxis(axisId)} <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>
+        ) : null}
+      </div>
+    </li>
+  );
+};
+
 const LabInfrastructure = ({ language, onShowServices }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { hash, key: locationKey } = useLocation();
@@ -492,6 +555,20 @@ const LabInfrastructure = ({ language, onShowServices }) => {
           reduceMotion={reduceMotion}
         />
       </section>
+
+      {/* ---------- outros laboratórios da rede ---------- */}
+      {otherLabs.length > 0 && (
+        <section className="lab-section" id="outros-laboratorios" aria-labelledby="lab-other-title">
+          <header className="lab-head lab-head--left">
+            <h2 id="lab-other-title">{labels.otherTitle}</h2>
+            <p>{labels.otherSub}</p>
+          </header>
+          <ul className="lab-others">
+            {otherLabs.map((lab) => <OtherLabCard key={lab.slug} lab={lab} language={language} labels={labels} />)}
+          </ul>
+          {labels.ptNotice && <p className="lab-note"><i className="bi bi-translate" aria-hidden="true" /> {labels.ptNotice}</p>}
+        </section>
+      )}
     </>
   );
 };

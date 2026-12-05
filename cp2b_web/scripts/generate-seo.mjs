@@ -239,6 +239,20 @@ export function buildSolucoesBlock() {
     return `<li>${a(`/solucoes?lab=${l.slug}#laboratorios`, `${shortAcr} (${l.institution})`)}: ${escapeHtml(l.name)}${trl ? ` · ${escapeHtml(trl)}` : ''}${escapeHtml(role)}</li>`;
   }).join('\n');
 
+  // Laboratórios fora da esteira de TRL (LaSPE, LESP, LABSOS), como no bloco
+  // "Outros laboratórios da rede" de LabInfrastructure.
+  const otherLabsHtml = laboratories.filter((l) => l.group !== 'bioprocessos').map((l) => {
+    const name = l.namePt || l.name;
+    const meta = [l.institution, l.lead].filter(Boolean).join(' · ');
+    const text = l.summary?.pt || l.mission?.statement || '';
+    const lines = l.researchLines?.pt?.length ? ` Linhas de pesquisa: ${l.researchLines.pt.join(', ')}.` : '';
+    const pending = l.dataStatus === 'pending' ? ' (dados em atualização)' : '';
+    const link = l.website
+      ? ` ${a(l.website, 'Site do laboratório')}`
+      : (l.axes[0] ? ` ${a(`/eixos?eixo=${l.axes[0]}&ramo=infra#explorar-eixos`, `Ver no Eixo ${l.axes[0]}`)}` : '');
+    return `<li><strong>${escapeHtml(l.acronym)}</strong>: ${escapeHtml(name)}${escapeHtml(pending)} — ${escapeHtml(meta)}. ${escapeHtml(text)}${escapeHtml(lines)}${link}</li>`;
+  }).join('\n');
+
   const portfolio = solutionsPortfolio;
   const intro = portfolio.intro.pt;
   const groupsHtml = portfolio.groups.map((g) => {
@@ -252,6 +266,7 @@ export function buildSolucoesBlock() {
 
   return [
     `<section><h2>Laboratórios de bioprocessos</h2><ul>\n${labsHtml}\n</ul></section>`,
+    `<section><h2>Outros laboratórios da rede</h2><ul>\n${otherLabsHtml}\n</ul></section>`,
     `<section><h2>${escapeHtml(intro.title)}</h2>\n${p(intro.subtitle)}\n${p(intro.lead)}\n${groupsHtml}\n</section>`,
     `<section><h2>Serviços Técnicos Especializados</h2><ul>\n${servicesHtml}\n</ul></section>`,
   ].join('\n');
