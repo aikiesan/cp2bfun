@@ -177,9 +177,9 @@ export const technicalServices = [
     "labAcronym": "PPBIOEN",
     "labName": "Planta Piloto para Bioenergia",
     "institution": "NIPE/UNICAMP",
-    "trl": "TRL 4 a 6",
+    "trl": "TRL 4 a 5",
     "trlMin": 4,
-    "trlMax": 6,
+    "trlMax": 5,
     "pt": {
       "title": "Ensaios de Potencial Bioquímico de Metano (BMP)",
       "description": "Avaliar quanto biogás uma determinada biomassa (bagaço, vinhaça, resíduos urbanos) pode produzir."
@@ -194,9 +194,9 @@ export const technicalServices = [
     "labAcronym": "PPBIOEN",
     "labName": "Planta Piloto para Bioenergia",
     "institution": "NIPE/UNICAMP",
-    "trl": "TRL 4 a 6",
+    "trl": "TRL 4 a 5",
     "trlMin": 4,
-    "trlMax": 6,
+    "trlMax": 5,
     "pt": {
       "title": "Testes de Escalonamento (Scale-up)",
       "description": "Validar se o que funcionou em um tubo de ensaio funciona em reatores de planta piloto (condições hidrodinâmicas, transferência de massa)."
@@ -211,9 +211,9 @@ export const technicalServices = [
     "labAcronym": "PPBIOEN",
     "labName": "Planta Piloto para Bioenergia",
     "institution": "NIPE/UNICAMP",
-    "trl": "TRL 4 a 6",
+    "trl": "TRL 4 a 5",
     "trlMin": 4,
-    "trlMax": 6,
+    "trlMax": 5,
     "pt": {
       "title": "Perfil de Bioprodutos e Pureza (Cromatografia - HPLC/GC)",
       "description": "Identificar e quantificar com precisão a composição do biogás ($CH_4$, $CO_2$, $H_2S$) e a presença de ácidos graxos voláteis, álcoois ou bio-hidrogênio no processo."
@@ -228,9 +228,9 @@ export const technicalServices = [
     "labAcronym": "PPBIOEN",
     "labName": "Planta Piloto para Bioenergia",
     "institution": "NIPE/UNICAMP",
-    "trl": "TRL 4 a 6",
+    "trl": "TRL 4 a 5",
     "trlMin": 4,
-    "trlMax": 6,
+    "trlMax": 5,
     "pt": {
       "title": "Otimização e Estabilização de Processos",
       "description": "Monitorar a \"saúde\" dos reatores biológicos para indústrias que enfrentam problemas de acidificação ou baixa produtividade em suas plantas reais."
@@ -245,9 +245,9 @@ export const technicalServices = [
     "labAcronym": "PPBIOEN",
     "labName": "Planta Piloto para Bioenergia",
     "institution": "NIPE/UNICAMP",
-    "trl": "TRL 4 a 6",
+    "trl": "TRL 4 a 5",
     "trlMin": 4,
-    "trlMax": 6,
+    "trlMax": 5,
     "pt": {
       "title": "P&D de Novos Catalisadores/Inóculos",
       "description": "Testar microrganismos consorciados ou aditivos para acelerar a biodegradação."
@@ -255,6 +255,40 @@ export const technicalServices = [
     "en": {
       "title": "R&D of Novel Catalysts and Inocula",
       "description": "Development and trial of microbial consortia and bio-additives to enhance degradation kinetics."
+    }
+  },
+  {
+    "id": 16,
+    "labAcronym": "LAERSIU",
+    "labName": "Laboratório Analítico e Experimental de Resíduos Sólidos Industriais e Urbanos",
+    "institution": "Poli/USP",
+    "trl": "TRL 3 a 4",
+    "trlMin": 3,
+    "trlMax": 4,
+    "pt": {
+      "title": "Desenvolvimento e Triagem de Bioprocessos (Screening)",
+      "description": "Testar condições diferentes (pH, temperatura, fontes de carbono) em pequena escala para definir parâmetros de engenharia que podem ser escalonados."
+    },
+    "en": {
+      "title": "Bioprocess Development and Screening",
+      "description": "Small-scale testing of different conditions (pH, temperature, carbon sources) to define scalable engineering parameters."
+    }
+  },
+  {
+    "id": 17,
+    "labAcronym": "LAERSIU",
+    "labName": "Laboratório Analítico e Experimental de Resíduos Sólidos Industriais e Urbanos",
+    "institution": "Poli/USP",
+    "trl": "TRL 3 a 4",
+    "trlMin": 3,
+    "trlMax": 4,
+    "pt": {
+      "title": "Análises Físico-Químicas de Controle de Qualidade",
+      "description": "Determinação de composição de matérias-primas e bioprodutos."
+    },
+    "en": {
+      "title": "Physicochemical Quality Control Analyses",
+      "description": "Determination of the composition of raw materials and bioproducts."
     }
   }
 ];

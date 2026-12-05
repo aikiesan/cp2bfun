@@ -149,11 +149,11 @@ describe('Milestone 3 — Public Pages & Card Grids Compaction', () => {
     expect(modalityCols.filter((col) => col.classList.contains('col-sm-6'))).toHaveLength(4);
     expect(modalityCols[4]).toHaveClass('col-sm-12');
     expect(modalityCols.some((col) => col.classList.contains('col-6'))).toBe(false);
-    // Filtro de laboratórios: controle segmentado de 4 botões que divide a
-    // largura (sem rolagem lateral), no lugar do trilho de pills que rolava.
+    // Filtro de laboratórios: controle segmentado de 5 botões (Todos + 4 labs
+    // com serviços) que divide a largura sem rolagem lateral.
     const filter = container.querySelector('.svc-filter');
     expect(filter).toBeInTheDocument();
-    expect(filter.querySelectorAll('button')).toHaveLength(4);
+    expect(filter.querySelectorAll('button')).toHaveLength(5);
     expect(container.querySelector('.solucoes-filter-rail')).toBeNull();
   });
 

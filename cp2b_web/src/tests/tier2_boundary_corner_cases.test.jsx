@@ -131,12 +131,12 @@ describe('Tier 2 — Missing Fields & Partial Data Resilience', () => {
 
 // ── 3. TRL Range & Boundary Constraints ──────────────────────────────────────
 describe('Tier 2 — Technical Services TRL Boundaries', () => {
-  it('verifies all 15 technical services conform to strict TRL boundaries [2, 6]', () => {
+  it('verifies all 17 technical services conform to strict TRL boundaries [2, 5]', () => {
     technicalServices.forEach((service) => {
       expect(Number.isInteger(service.trlMin)).toBe(true);
       expect(Number.isInteger(service.trlMax)).toBe(true);
       expect(service.trlMin).toBeGreaterThanOrEqual(2);
-      expect(service.trlMax).toBeLessThanOrEqual(6);
+      expect(service.trlMax).toBeLessThanOrEqual(5);
       expect(service.trlMin).toBeLessThanOrEqual(service.trlMax);
     });
   });
@@ -149,11 +149,20 @@ describe('Tier 2 — Technical Services TRL Boundaries', () => {
     });
   });
 
-  it('verifies PPBIOEN services operate at pilot-scale TRL 4 to 6', () => {
+  it('verifies LAERSIU services operate at TRL 3 to 4', () => {
+    const laersiuServices = technicalServices.filter((s) => s.labAcronym === 'LAERSIU');
+    expect(laersiuServices).toHaveLength(2);
+    laersiuServices.forEach((s) => {
+      expect(s.trlMin).toBe(3);
+      expect(s.trlMax).toBe(4);
+    });
+  });
+
+  it('verifies PPBIOEN services operate at pilot-scale TRL 4 to 5', () => {
     const ppbioenServices = technicalServices.filter((s) => s.labAcronym === 'PPBIOEN');
     ppbioenServices.forEach((s) => {
       expect(s.trlMin).toBe(4);
-      expect(s.trlMax).toBe(6);
+      expect(s.trlMax).toBe(5);
     });
   });
 });

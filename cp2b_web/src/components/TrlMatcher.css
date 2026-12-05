@@ -204,6 +204,13 @@
   color: var(--cp2b-verde-escuro);
 }
 
+.trl-match__cond {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
 .trl-match__lab-meta { margin-top: 0.2rem; font-size: 0.76rem; color: var(--text-secondary); }
 
 .trl-match__facts { margin: 0.4rem 0 0; }
@@ -328,4 +335,26 @@
 
   .trl-match__cta i { transition: transform var(--duration-base) var(--ease-standard); }
   .trl-match__cta:hover i { transform: translateX(3px); }
+}
+
+/* Primeiro painel de /solucoes: sobe sobre o hero, logo abaixo do bloco de
+   contato, no mesmo lugar e com o mesmo acabamento que a régua de TRL tinha. */
+.trl-match--lead {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-4.5rem, -3rem - 2vw, -2.5rem);
+  margin-bottom: 0;
+  padding: clamp(1.75rem, 1rem + 3vw, 3rem) clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Dentro do painel, a caixa do seletor não precisa de outra moldura. */
+.trl-match--lead .trl-match__box {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }

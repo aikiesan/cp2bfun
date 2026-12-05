@@ -4,7 +4,7 @@
 //
 // `image`: ilustração em /public/assets/services (vetorial, fundo recortado).
 // `icon`: ícone do Bootstrap Icons, usado se um serviço novo entrar na planilha
-// antes de ganhar ilustração (hoje os 15 têm imagem).
+// antes de ganhar ilustração (hoje os 17 têm imagem).
 // O `title` repete o título do serviço só para o teste garantir que o id não
 // passou a apontar para outro serviço depois de uma nova extração da planilha.
 export const serviceVisuals = {
@@ -26,6 +26,10 @@ export const serviceVisuals = {
   13: { image: '/assets/services/ppbioen-biogas.webp', icon: 'bi-bar-chart-line', title: 'Perfil de Bioprodutos e Pureza (Cromatografia - HPLC/GC)' },
   14: { image: '/assets/services/ppbioen-estabilizacao.webp', icon: 'bi-sliders', title: 'Otimização e Estabilização de Processos' },
   15: { image: '/assets/services/ppbioen-inoculos.webp', icon: 'bi-droplet-half', title: 'P&D de Novos Catalisadores/Inóculos' },
+  // LAERSIU (Poli/USP). Mesmo processo dos serviços 3 e 4 do CEMARA, então as
+  // ilustrações (genéricas, sem marca ou texto de laboratório) são reaproveitadas.
+  16: { image: '/assets/services/cemara-screening.webp', icon: 'bi-funnel', title: 'Desenvolvimento e Triagem de Bioprocessos (Screening)' },
+  17: { image: '/assets/services/cemara-qualidade.webp', icon: 'bi-clipboard-check', title: 'Análises Físico-Químicas de Controle de Qualidade' },
 };
 
 export const serviceVisual = (id) => serviceVisuals[id] || { icon: 'bi-gear' };

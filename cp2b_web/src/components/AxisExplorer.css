@@ -165,6 +165,21 @@
 
 .axx-head__more i { font-size: 0.7rem; }
 
+.axx-head__distinctive {
+  margin: 1.15rem 0 0;
+  padding: 0.7rem 0 0.7rem 0.95rem;
+  border-left: 3px solid var(--axis, var(--cp2b-verde));
+  background: color-mix(in srgb, var(--axis, var(--cp2b-verde)) 6%, var(--cp2b-branco));
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.axx-head__distinctive p {
+  margin: 0.35rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
 .axx-head__sdgs {
   margin-top: 1.25rem;
   padding-top: 1rem;
@@ -318,6 +333,10 @@ button.axx-row__head:focus-visible { outline: none; box-shadow: var(--focus-ring
   max-width: 72ch;
 }
 
+.axx-row__body p + p {
+  margin-top: 0.55rem;
+}
+
 .axx-row__body .axx-row__foot {
   margin-top: 0.65rem;
   font-size: 0.78rem;
@@ -325,6 +344,8 @@ button.axx-row__head:focus-visible { outline: none; box-shadow: var(--focus-ring
 }
 
 .axx-row__foot i { color: var(--cp2b-verde); margin-right: 0.15rem; }
+.axx-row__foot a { color: var(--axx-ink); font-weight: 600; }
+.axx-row__foot a:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
 
 .axx-empty { margin: 0; color: var(--text-secondary); }
 

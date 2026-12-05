@@ -81,23 +81,23 @@ describe('Challenger 2 — Empirical Stress Testing Suite', () => {
           expect(videoRatio).toBeInTheDocument();
         });
 
-        it(`renders Solucoes page with 15 services & lab filters at ${width}px`, async () => {
+        it(`renders Solucoes page with 17 services & lab filters at ${width}px`, async () => {
           const { container } = renderWithProviders(<Solucoes />);
           
           // Modalities section
           expect(screen.getByText(/Modalidades de Parceria|Partnership Modalities/i)).toBeInTheDocument();
           
-          // 15 technical services
+          // 17 technical services
           expect(screen.getByText(/Serviços Técnicos Especializados|Specialized Technical Services/i)).toBeInTheDocument();
 
           // Filtro de laboratórios: controle segmentado, sem rolagem lateral
           const labFilter = container.querySelector('.svc-filter');
           expect(labFilter).toBeInTheDocument();
-          expect(labFilter.querySelectorAll('button')).toHaveLength(4);
+          expect(labFilter.querySelectorAll('button')).toHaveLength(5);
 
-          // Os 15 serviços aparecem na galeria (ilustração ou ícone + título).
+          // Os 17 serviços aparecem na galeria (ilustração ou ícone + título).
           const serviceCards = container.querySelectorAll('.svc-grid .svc');
-          expect(serviceCards.length).toBe(15);
+          expect(serviceCards.length).toBe(17);
         });
 
         it(`renders ArticleLayout with flex-wrap on action buttons at ${width}px`, () => {

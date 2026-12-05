@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import CountUp from './CountUp';
 import { AxisChips, labsAtTrl, trlPhases, shortAcronym } from './LabInfrastructure';
+import { formatTrlTag } from '../utils/trl';
 import './TrlMatcher.css';
 
 // "Qual é o seu desafio?" — a jornada problema → eixo → solução → parceiro de
@@ -20,7 +21,7 @@ import './TrlMatcher.css';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
-const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
+const TrlMatcher = ({ language, labels, countServices, onShowServices, className }) => {
   const [level, setLevel] = useState(null);
   const reduceMotion = useReducedMotion();
   const phases = trlPhases(language);
@@ -43,8 +44,9 @@ const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
     : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay: 0.08 + i * 0.07, ease: EASE_OUT_EXPO } });
 
   return (
-    <section className="trl-match" id="qual-seu-desafio" aria-labelledby="trl-match-title">
-      <header className="lab-head lab-head--left">
+    <section className={['trl-match', className].filter(Boolean).join(' ')} id="qual-seu-desafio" aria-labelledby="trl-match-title">
+      <header className="lab-head lab-head--left">
+
         <h2 id="trl-match-title">{labels.title}</h2>
         <p>{labels.subtitle}</p>
       </header>
@@ -78,7 +80,7 @@ const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
         </div>
 
         {/* O leitor de tela ouve só um resumo curto a cada troca de nível
-            ("TRL 4 · Validação e escalonamento: 3 laboratórios, 15
+            ("TRL 4 · Validação e escalonamento: 4 laboratórios, 17
             serviços"); o painel detalhado, com cards e botões, fica fora da
             região viva e é lido quando a pessoa chega nele. */}
         <p className="visually-hidden trl-match__live" aria-live="polite">
@@ -99,21 +101,28 @@ const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
                     <h3 className="trl-match__kicker">{labels.labsTitle}</h3>
                     {labs.length > 0 ? (
                       <ul className="trl-match__labs">
-                        {labs.map((lab, i) => (
-                          <motion.li key={lab.slug} className="trl-match__lab" {...rise(i)}>
-                            <span className="trl-match__lab-top">
-                              <span className="trl-match__lab-acr">{shortAcronym(lab.acronym)}</span>
-                              {lab.trl.focus === level && <span className="trl-match__focus">{labels.focusHere}</span>}
-                            </span>
-                            <span className="trl-match__lab-meta">
-                              {lab.institution} · TRL {lab.trl.min}–{lab.trl.max} · {labels.focus} TRL {lab.trl.focus}
-                            </span>
-                            <dl className="trl-match__facts">
-                              <div><dt>{labels.lead}</dt><dd>{lab.lead}</dd></div>
-                              <div><dt>{labels.axes}</dt><dd><AxisChips lab={lab} language={language} labels={labels} /></dd></div>
-                            </dl>
-                          </motion.li>
-                        ))}
+                        {labs.map((lab, i) => {
+                          const extLabel = lab.conditional
+                            ? (lab.trl.extension?.kind === 'tangent' ? labels.extTangent : labels.extConditional)
+                            : null;
+                          const trlRange = formatTrlTag(lab.trl, language);
+                          return (
+                            <motion.li key={lab.slug} className="trl-match__lab" {...rise(i)}>
+                              <span className="trl-match__lab-top">
+                                <span className="trl-match__lab-acr">{shortAcronym(lab.acronym)}</span>
+                                {lab.trl.focus === level && <span className="trl-match__focus">{labels.focusHere}</span>}
+                                {extLabel && <span className="lab-chip trl-match__cond">{extLabel}</span>}
+                              </span>
+                              <span className="trl-match__lab-meta">
+                                {lab.institution} · {trlRange}{lab.trl.focus != null ? ` · ${labels.focus} TRL ${lab.trl.focus}` : ''}
+                              </span>
+                              <dl className="trl-match__facts">
+                                <div><dt>{labels.lead}</dt><dd>{lab.lead}</dd></div>
+                                <div><dt>{labels.axes}</dt><dd><AxisChips lab={lab} language={language} labels={labels} /></dd></div>
+                              </dl>
+                            </motion.li>
+                          );
+                        })}
                       </ul>
                     ) : (
                       <p className="trl-match__empty">{labels.noLabs}</p>

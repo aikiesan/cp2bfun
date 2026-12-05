@@ -1365,11 +1365,11 @@ export const pageSeo = {
   solucoes: {
     pt: {
       title: 'Infraestrutura e Soluções',
-      description: 'Laboratórios do CP2b da bancada à planta piloto (TRL 2 a 6), serviços técnicos, P&D cooperativo, licenciamento de tecnologia e capacitação em biogás e bioprodutos.',
+      description: 'Laboratórios do CP2b da bancada à planta piloto (TRL 2–5): serviços técnicos, P&D cooperativo, licenciamento e capacitação em biogás e bioprodutos.',
     },
     en: {
       title: 'Infrastructure and Solutions',
-      description: 'CP2b laboratories from bench to pilot plant (TRL 2 to 6), technical services, cooperative R&D, technology licensing and training in biogas and bioproducts.',
+      description: 'CP2b laboratories from bench to pilot plant (TRL 2–5): technical services, cooperative R&D, technology licensing and training in biogas and bioproducts.',
     },
   },
   capacitacao: {
@@ -1496,7 +1496,7 @@ export const homeContent = {
       axes: 'Eixos temáticos',
       researchers: 'Na equipe do CP2b',
       institutions: 'Instituições',
-      laboratories: 'Laboratórios centrais',
+      laboratories: 'Laboratórios na rede',
       services: 'Serviços técnicos',
     },
     axes: {
@@ -1509,8 +1509,8 @@ export const homeContent = {
       title: 'Quais problemas conseguimos ajudar a resolver?',
       subtitle: 'Infraestrutura analítica multiusuária, serviços especializados e modelos flexíveis de cooperação tecnológica.',
       servicesLabel: 'serviços técnicos especializados',
-      labsLabel: 'laboratórios centrais',
-      trlValue: 'TRL 2–6',
+      labsLabel: 'laboratórios na rede',
+      trlValue: 'TRL 2–5',
       trlLabel: 'da bancada ao piloto',
       cta: 'Ver o catálogo de soluções',
     },
@@ -1529,7 +1529,7 @@ export const homeContent = {
       axes: 'Thematic axes',
       researchers: 'On the CP2b team',
       institutions: 'Institutions',
-      laboratories: 'Core laboratories',
+      laboratories: 'Laboratories in the network',
       services: 'Technical services',
     },
     axes: {
@@ -1542,11 +1542,32 @@ export const homeContent = {
       title: 'What problems can we help you solve?',
       subtitle: 'Multi-user analytical infrastructure, specialized services and flexible technological cooperation models.',
       servicesLabel: 'specialized technical services',
-      labsLabel: 'core laboratories',
-      trlValue: 'TRL 2–6',
+      labsLabel: 'laboratories in the network',
+      trlValue: 'TRL 2–5',
       trlLabel: 'bench to pilot',
       cta: 'See the solutions catalog',
     },
+  },
+};
+
+// Bloco "como falar com o CP2b" no hero de /solucoes, antes da régua de TRL.
+// Também entra no HTML pré-renderizado da página (scripts/generate-seo.mjs).
+// Sem promessa de prazo de resposta: decisão do CP2b.
+export const solucoesContact = {
+  email: 'administrativo@cp2b.unicamp.br',
+  pt: {
+    groupLabel: 'Contato',
+    lead: 'Tem um desafio em biogás ou bioprodutos? Fale com o CP2b.',
+    primary: 'Fale conosco',
+    emailLabel: 'Enviar e-mail para',
+    howItWorks: (n) => `Como funciona a parceria (${n} passos)`,
+  },
+  en: {
+    groupLabel: 'Contact',
+    lead: 'Have a challenge in biogas or bioproducts? Talk to CP2b.',
+    primary: 'Contact us',
+    emailLabel: 'Send an e-mail to',
+    howItWorks: (n) => `How the partnership works (${n} steps)`,
   },
 };
 
