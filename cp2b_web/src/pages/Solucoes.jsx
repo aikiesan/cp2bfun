@@ -4,12 +4,17 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { pageSeo } from '../data/content';
+import { laboratories } from '../data/generated/laboratories';
 import { technicalServices } from '../data/generated/services';
 import SeoHead from '../components/SeoHead';
 import PageHero from '../components/PageHero';
-import LabInfrastructure from '../components/LabInfrastructure';
+import LabInfrastructure, { shortAcronym } from '../components/LabInfrastructure';
 import ServiceGallery from '../components/ServiceGallery';
 import TrlMatcher from '../components/TrlMatcher';
+
+const labsWithServices = laboratories.filter(
+  (lab) => technicalServices.some((s) => s.labAcronym === lab.acronym)
+);
 
 const content = {
   pt: {
@@ -17,7 +22,7 @@ const content = {
       eyebrow: 'Laboratórios, serviços e parcerias',
       title: 'Infraestrutura e Soluções',
       subtitle:
-        'O CP2b conecta ciência de ponta às necessidades do mercado, oferecendo infraestrutura laboratorial da bancada à escala piloto (TRL 2 a 6), serviços especializados e modelos flexíveis de cooperação tecnológica.',
+        'O CP2b conecta ciência de ponta às necessidades do mercado, oferecendo infraestrutura laboratorial da bancada à escala piloto (TRL 2 a 5, com extensão condicional ao TRL 6 na planta piloto), serviços especializados e modelos flexíveis de cooperação tecnológica.',
     },
     modalitiesSection: {
       tag: 'Modelos de cooperação',
@@ -65,7 +70,7 @@ const content = {
     servicesSection: {
       tag: 'Capacidades analíticas',
       title: 'Serviços Técnicos Especializados',
-      subtitle: '15 capacidades analíticas e operacionais distribuídas nos 3 laboratórios centrais do CP2b.',
+      subtitle: `${technicalServices.length} capacidades analíticas e operacionais distribuídas em ${labsWithServices.length} laboratórios do CP2b.`,
       allLabs: 'Todos os Laboratórios',
       allShort: 'Todos',
       filterLabel: 'Filtrar por laboratório',
@@ -91,6 +96,8 @@ const content = {
       axisShort: 'Eixo',
       focus: 'foco',
       focusHere: 'Foco do laboratório',
+      extConditional: 'condicional',
+      extTangent: 'tangencia',
       servicesTitle: 'Serviços técnicos',
       servicesCover: (n) => (n === 1 ? 'serviço técnico do catálogo cobre este nível' : 'serviços técnicos do catálogo cobrem este nível'),
       noServices: 'Nenhum serviço técnico do catálogo cobre este nível.',
@@ -128,7 +135,7 @@ const content = {
       eyebrow: 'Laboratories, services and partnerships',
       title: 'Infrastructure and Solutions',
       subtitle:
-        'CP2b connects cutting-edge science to market demands, providing laboratory infrastructure from bench to pilot scale (TRL 2 to 6), specialized technical services, and flexible technological cooperation models.',
+        'CP2b connects cutting-edge science to market demands, providing laboratory infrastructure from bench to pilot scale (TRL 2 to 5, with conditional extension to TRL 6 at the pilot plant), specialized technical services, and flexible technological cooperation models.',
     },
     modalitiesSection: {
       tag: 'Cooperation models',
@@ -176,7 +183,7 @@ const content = {
     servicesSection: {
       tag: 'Analytical capabilities',
       title: 'Specialized Technical Services',
-      subtitle: '15 analytical and operational capabilities available across CP2b core laboratories.',
+      subtitle: `${technicalServices.length} analytical and operational capabilities available across ${labsWithServices.length} CP2b laboratories.`,
       allLabs: 'All Laboratories',
       allShort: 'All',
       filterLabel: 'Filter by laboratory',
@@ -202,6 +209,8 @@ const content = {
       axisShort: 'Axis',
       focus: 'focus',
       focusHere: 'Laboratory focus',
+      extConditional: 'conditional',
+      extTangent: 'touches',
       servicesTitle: 'Technical services',
       servicesCover: (n) => (n === 1 ? 'catalog service covers this level' : 'catalog services cover this level'),
       noServices: 'No technical service in the catalog covers this level.',
@@ -333,29 +342,40 @@ const Solucoes = () => {
 
               {/* Filtro por laboratório: controle segmentado que divide a largura
                   — cabe em qualquer tela sem rolagem lateral. */}
-              <div className="svc-filter" role="group" aria-label={t.servicesSection.filterLabel}>
-                {[
+              {(() => {
+                const labFilterOptions = [
                   { key: 'all', label: t.servicesSection.allLabs, short: t.servicesSection.allShort },
-                  { key: 'CEMARA', label: 'CEMARA' },
-                  { key: 'CP2b Lab', label: 'CP2b Lab' },
-                  { key: 'PPBIOEN', label: 'PPBIOEN' },
-                ].map((f) => (
-                  <button
-                    key={f.key}
-                    type="button"
-                    className={`svc-filter__btn${activeLabFilter === f.key ? ' is-active' : ''}`}
-                    aria-pressed={activeLabFilter === f.key}
-                    onClick={() => setActiveLabFilter(f.key)}
+                  ...labsWithServices.map((lab) => {
+                    const label = shortAcronym(lab.acronym);
+                    return { key: label, label };
+                  }),
+                ];
+                return (
+                  <div
+                    className="svc-filter"
+                    role="group"
+                    aria-label={t.servicesSection.filterLabel}
+                    style={{ '--n': labFilterOptions.length }}
                   >
-                    {f.short ? (
-                      <>
-                        <span className="d-none d-md-inline">{f.label}</span>
-                        <span className="d-md-none">{f.short}</span>
-                      </>
-                    ) : f.label}
-                  </button>
-                ))}
-              </div>
+                    {labFilterOptions.map((f) => (
+                      <button
+                        key={f.key}
+                        type="button"
+                        className={`svc-filter__btn${activeLabFilter === f.key ? ' is-active' : ''}`}
+                        aria-pressed={activeLabFilter === f.key}
+                        onClick={() => setActiveLabFilter(f.key)}
+                      >
+                        {f.short ? (
+                          <>
+                            <span className="d-none d-md-inline">{f.label}</span>
+                            <span className="d-md-none">{f.short}</span>
+                          </>
+                        ) : f.label}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Filtro de TRL ativo: diz o que está valendo e como desfazê-lo.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import CountUp from './CountUp';
-import { AxisChips, labsAtTrl, trlPhases, shortAcronym } from './LabInfrastructure';
+import { AxisChips, labsAtTrl, trlPhases, shortAcronym, formatTrlTag } from './LabInfrastructure';
 import './TrlMatcher.css';
 
 // "Qual é o seu desafio?" — a jornada problema → eixo → solução → parceiro de
@@ -78,7 +78,7 @@ const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
         </div>
 
         {/* O leitor de tela ouve só um resumo curto a cada troca de nível
-            ("TRL 4 · Validação e escalonamento: 3 laboratórios, 15
+            ("TRL 4 · Validação e escalonamento: 4 laboratórios, 17
             serviços"); o painel detalhado, com cards e botões, fica fora da
             região viva e é lido quando a pessoa chega nele. */}
         <p className="visually-hidden trl-match__live" aria-live="polite">
@@ -99,21 +99,28 @@ const TrlMatcher = ({ language, labels, countServices, onShowServices }) => {
                     <h3 className="trl-match__kicker">{labels.labsTitle}</h3>
                     {labs.length > 0 ? (
                       <ul className="trl-match__labs">
-                        {labs.map((lab, i) => (
-                          <motion.li key={lab.slug} className="trl-match__lab" {...rise(i)}>
-                            <span className="trl-match__lab-top">
-                              <span className="trl-match__lab-acr">{shortAcronym(lab.acronym)}</span>
-                              {lab.trl.focus === level && <span className="trl-match__focus">{labels.focusHere}</span>}
-                            </span>
-                            <span className="trl-match__lab-meta">
-                              {lab.institution} · TRL {lab.trl.min}–{lab.trl.max} · {labels.focus} TRL {lab.trl.focus}
-                            </span>
-                            <dl className="trl-match__facts">
-                              <div><dt>{labels.lead}</dt><dd>{lab.lead}</dd></div>
-                              <div><dt>{labels.axes}</dt><dd><AxisChips lab={lab} language={language} labels={labels} /></dd></div>
-                            </dl>
-                          </motion.li>
-                        ))}
+                        {labs.map((lab, i) => {
+                          const extLabel = lab.conditional
+                            ? (lab.trl.extension?.kind === 'tangent' ? labels.extTangent : labels.extConditional)
+                            : null;
+                          const trlRange = formatTrlTag(lab.trl, language);
+                          return (
+                            <motion.li key={lab.slug} className="trl-match__lab" {...rise(i)}>
+                              <span className="trl-match__lab-top">
+                                <span className="trl-match__lab-acr">{shortAcronym(lab.acronym)}</span>
+                                {lab.trl.focus === level && <span className="trl-match__focus">{labels.focusHere}</span>}
+                                {extLabel && <span className="lab-chip trl-match__cond">{extLabel}</span>}
+                              </span>
+                              <span className="trl-match__lab-meta">
+                                {lab.institution} · {trlRange}{lab.trl.focus != null ? ` · ${labels.focus} TRL ${lab.trl.focus}` : ''}
+                              </span>
+                              <dl className="trl-match__facts">
+                                <div><dt>{labels.lead}</dt><dd>{lab.lead}</dd></div>
+                                <div><dt>{labels.axes}</dt><dd><AxisChips lab={lab} language={language} labels={labels} /></dd></div>
+                              </dl>
+                            </motion.li>
+                          );
+                        })}
                       </ul>
                     ) : (
                       <p className="trl-match__empty">{labels.noLabs}</p>

@@ -204,6 +204,13 @@
   color: var(--cp2b-verde-escuro);
 }
 
+.trl-match__cond {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
 .trl-match__lab-meta { margin-top: 0.2rem; font-size: 0.76rem; color: var(--text-secondary); }
 
 .trl-match__facts { margin: 0.4rem 0 0; }

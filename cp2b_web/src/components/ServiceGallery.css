@@ -131,7 +131,7 @@
 /* ---------- filtro por laboratório ---------- */
 .svc-filter {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, auto));
+  grid-template-columns: repeat(var(--n, 5), minmax(0, auto));
   gap: 4px;
   padding: 4px;
   background: var(--bg-surface-muted);
@@ -140,7 +140,7 @@
 
 .svc-filter__btn {
   min-width: 0;
-  padding: 0.5rem 0.95rem;
+  padding: 0.5rem 0.85rem;
   background: transparent;
   border: none;
   border-radius: 0.55rem;
@@ -162,11 +162,15 @@
 .svc-filter__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* Até o lg o filtro fica sob o título, na largura toda: ao lado dele, no
-   tablet, as colunas encolhiam abaixo do rótulo e "CEMARA", "CP2b Lab" e
-   "PPBIOEN" vazavam dos botões. */
+   tablet, as colunas encolhiam abaixo do rótulo e os nomes vazavam dos botões. */
 @media (max-width: 991.98px) {
-  .svc-filter { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .svc-filter { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); width: 100%; }
   .svc-filter__btn { padding: 0.5rem 0.25rem; font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (max-width: 575.98px) {
+  .svc-filter { gap: 2px; padding: 3px; }
+  .svc-filter__btn { padding: 0.45rem 0.15rem; font-size: 0.7rem; }
 }
 
 /* ---------- filtro de TRL ativo (vindo de "Qual é o seu desafio?") ---------- */
