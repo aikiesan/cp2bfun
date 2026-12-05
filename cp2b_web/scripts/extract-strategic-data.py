@@ -12,9 +12,10 @@ Uso:
     python scripts/extract-strategic-data.py <caminho-para-o-xlsx>
     python scripts/extract-strategic-data.py --labs-only <caminho-para-o-xlsx>
 
-O modo --labs-only lê só a aba 'Laboratórios' e regrava só laboratories.js —
-para planilhas que trazem apenas essa aba (ex.: a versão
-"Planejamento_Estrategico_CP2B_laboratórios_atualizado.xlsx").
+O modo --labs-only lê a aba 'Laboratórios' (ou a primeira aba, caso o arquivo
+tenha só uma planilha, ex.: "Levantamento laboratórios do CP2b_FINAL.xlsx") e
+regrava laboratories.js e services.js, mantendo axisDetails.js e teamByAxis.js
+intocados.
 
 Particularidade da planilha: as abas usam blocos "esparsos" — como se
 células tivessem sido mescladas e depois desmescladas sem repetir o valor.
@@ -237,7 +238,7 @@ def split_equipment(raw):
     raw = norm_na(raw)
     if not raw:
         return []
-    items = [i.strip() for i in re.split(r'[;,]', str(raw)) if i.strip()]
+    items = [i.strip() for i in re.split(r'[;,]|\.\s+', str(raw)) if i.strip()]
     return [i[0].upper() + i[1:] for i in items]
 
 
@@ -309,8 +310,221 @@ def parse_mission(raw):
     return {'statement': ' '.join(paras), 'points': []} if paras else None
 
 
+# Ordem da esteira (TRL crescente) seguida pelos laboratórios de ciências sociais.
+LAB_ORDER = ['cemara', 'lpb', 'cp2b-lab', 'laersiu', 'ppbioen', 'lesp', 'labsos']
+
+# Sobrescritas curadas por slug (aplicadas após a leitura da planilha).
+# Fonte de TRL revisado e papel estratégico na rede:
+# "Análise da infraestrutura laboratorial do CP2b_final.docx" (tabela TRL Revisado).
+LAB_OVERRIDES = {
+    'cemara': {
+        'group': 'bioprocessos',
+        'trl': {'min': 2, 'max': 4, 'focus': 3, 'extension': None, 'note': None},
+        'networkRole': {
+            'pt': {
+                'title': 'Descoberta',
+                'text': 'Triagem de alta resolução, elucidação de vias metabólicas e geração de PI.',
+            },
+            'en': {
+                'title': 'Discovery',
+                'text': 'High-resolution screening, elucidation of metabolic pathways and IP generation.',
+            },
+        },
+        'servicesOffered': True,
+    },
+    'lpb': {
+        'group': 'bioprocessos',
+        'lead': 'Guilherme Henrique Duarte de Oliveira',
+        'cp2bContact': 'Lucas Tadeu Fuess',
+        'approach': (
+            'O LPB atua como polo de P&D e geração de conhecimento fundamental, apoiando a rede '
+            'do CP2b com suporte analítico avançado, sem prestação direta de serviços rotineiros terceirizados.'
+        ),
+        'servicesOffered': False,
+        'servicesNote': {
+            'pt': (
+                'O LPB atua como polo de P&D e geração de conhecimento fundamental, apoiando a rede '
+                'do CP2b com suporte analítico avançado, sem prestação direta de serviços rotineiros terceirizados.'
+            ),
+            'en': (
+                'LPB operates as a hub for R&D and fundamental knowledge generation, supporting the '
+                'CP2b network with advanced analytical capabilities rather than routine third-party service provision.'
+            ),
+        },
+        'trl': {'min': 2, 'max': 3, 'focus': None, 'extension': None, 'levels': [], 'noteFromJustification': True},
+        'networkRole': {
+            'pt': {
+                'title': 'Pesquisa de Base',
+                'text': 'Carboxilatos e biopolímeros de efluentes (alimenta a capacidade absortiva).',
+            },
+            'en': {
+                'title': 'Foundational Research',
+                'text': 'Carboxylates and biopolymers from wastewater (feeds the network’s absorptive capacity).',
+            },
+        },
+    },
+    'cp2b-lab': {
+        'group': 'bioprocessos',
+        'trl': {
+            'min': 3,
+            'max': 4,
+            'focus': 4,
+            'extension': {'level': 5, 'kind': 'tangent'},
+            'note': None,
+        },
+        'networkRole': {
+            'pt': {
+                'title': 'Ponte',
+                'text': 'Prova de conceito e validação integrada em bancada (turnkey).',
+            },
+            'en': {
+                'title': 'Bridge',
+                'text': 'Proof of concept and integrated bench-scale validation (turnkey).',
+            },
+        },
+        'servicesOffered': True,
+    },
+    'laersiu': {
+        'group': 'bioprocessos',
+        'lead': 'Ronan Cleber Contrera / Rachel B. Costa',
+        'approach': None,
+        'trl': {
+            'min': 3,
+            'max': 4,
+            'focus': None,
+            'extension': None,
+            'note': None,
+            'levels': [
+                {
+                    'level': 3,
+                    'name': 'Prova de conceito analítica/experimental',
+                    'text': (
+                        'O laboratório consegue desenvolver experimentos em pequena escala (modo em '
+                        'batelada ou contínuo) para desenvolvimento de prova de conceito, identificação '
+                        'de parâmetros cinéticos e definição de parâmetros de engenharia para '
+                        'escalonamento dos processos.'
+                    ),
+                },
+                {
+                    'level': 4,
+                    'name': 'Validação em laboratório',
+                    'text': (
+                        'Os componentes do bioprocesso são testados de forma integrada para verificar '
+                        'se trabalham bem juntos, mas ainda no ambiente estritamente controlado do '
+                        'laboratório (pequena escala).'
+                    ),
+                },
+            ],
+        },
+        'networkRole': {
+            'pt': {
+                'title': 'Triagem Sólidos',
+                'text': 'Screening e definição de parâmetros de engenharia para resíduos sólidos.',
+            },
+            'en': {
+                'title': 'Solid-Waste Screening',
+                'text': 'Screening and engineering parameter definition for solid wastes.',
+            },
+        },
+        'servicesOffered': True,
+    },
+    'ppbioen': {
+        'group': 'bioprocessos',
+        'trl': {
+            'min': 4,
+            'max': 5,
+            'focus': 5,
+            'extension': {'level': 6, 'kind': 'conditional'},
+            'note': None,
+        },
+        'networkRole': {
+            'pt': {
+                'title': 'Escalonamento',
+                'text': 'Validação hidrodinâmica em ambiente relevante e redução de risco industrial.',
+            },
+            'en': {
+                'title': 'Scale-Up',
+                'text': 'Hydrodynamic validation in a relevant environment and industrial risk reduction.',
+            },
+        },
+        'servicesOffered': True,
+    },
+    'lesp': {
+        'group': 'sociedade',
+        'trl': None,
+        'networkRole': {
+            'pt': {
+                'title': 'Governança',
+                'text': 'Análise de políticas públicas e capacidade institucional do setor público.',
+            },
+            'en': {
+                'title': 'Governance',
+                'text': 'Public policy analysis and public-sector institutional capacity.',
+            },
+        },
+        'servicesOffered': False,
+    },
+    'labsos': {
+        'group': 'sociedade',
+        'trl': None,
+        'networkRole': {
+            'pt': {
+                'title': 'Sustentabilidade',
+                'text': 'Relações entre sustentabilidade, organizações e sociedade (ESG).',
+            },
+            'en': {
+                'title': 'Sustainability',
+                'text': 'Relationships among sustainability, organizations and society (ESG).',
+            },
+        },
+        'servicesOffered': False,
+    },
+}
+
+
+def apply_lab_override(lab, raw_justification):
+    """Aplica metadados curados por slug sem perder a justificativa lida da planilha."""
+    ov = LAB_OVERRIDES.get(lab['slug'])
+    if not ov:
+        return lab
+    out = dict(lab)
+    if 'group' in ov:
+        out['group'] = ov['group']
+    if 'lead' in ov:
+        out['lead'] = ov['lead']
+    if 'cp2bContact' in ov:
+        out['cp2bContact'] = ov['cp2bContact']
+    if 'approach' in ov:
+        out['approach'] = ov['approach']
+    if 'networkRole' in ov:
+        out['networkRole'] = ov['networkRole']
+    if 'servicesOffered' in ov:
+        out['servicesOffered'] = ov['servicesOffered']
+    if 'servicesNote' in ov:
+        out['servicesNote'] = ov['servicesNote']
+    if 'trl' in ov:
+        trl_ov = ov['trl']
+        if trl_ov is None:
+            out['trl'] = None
+        else:
+            parsed_levels = (lab.get('trl') or {}).get('levels', [])
+            levels = trl_ov['levels'] if 'levels' in trl_ov else parsed_levels
+            note = trl_ov.get('note')
+            if trl_ov.get('noteFromJustification'):
+                note = norm_na(raw_justification)
+            out['trl'] = {
+                'min': trl_ov['min'],
+                'max': trl_ov['max'],
+                'focus': trl_ov['focus'],
+                'extension': trl_ov['extension'],
+                'levels': levels,
+                'note': note,
+            }
+    return out
+
+
 def extract_laboratorios(ws):
-    """Aba 'Laboratórios' -> lista de labs com axes: [ids], mais um índice { axis_id: [lab,...] }.
+    """Aba 'Laboratórios' (ou primeira aba) -> lista ordenada de labs + índice por eixo.
 
     Colunas: 0 sigla, 1 nome, 2 instituição, 3 responsável, 4 eixos,
     5 infraestrutura, 6 equipamentos, 7 competência essencial, 8 serviços,
@@ -330,15 +544,17 @@ def extract_laboratorios(ws):
         axes = parse_axis_list(row[4])
         comp_intro, criteria_intro, criteria = parse_competency(row[7])
         trl = parse_trl(norm_na(row[10]), norm_na(row[9]), row[11])
-        labs.append({
+        lab = {
             'slug': slug_of(acronym),
             'acronym': acronym,
             'name': name,
             'institution': institution,
             'lead': lead,
             'leadRole': lead_role,
+            'cp2bContact': None,
             'axes': axes,
             'group': 'bioprocessos' if trl else 'sociedade',
+            'networkRole': None,
             'infrastructure': norm_na(row[5]),
             'equipment': split_equipment(row[6]),
             'competency': norm_na(row[7]),
@@ -346,11 +562,18 @@ def extract_laboratorios(ws):
             'criteriaIntro': criteria_intro,
             'criteria': criteria,
             'approach': parse_approach(row[8]),
+            'servicesOffered': True,
+            'servicesNote': None,
             'trlInformed': norm_na(row[9]),
             'trlSuggested': norm_na(row[10]),
             'trl': trl,
             'mission': parse_mission(row[12]),
-        })
+        }
+        labs.append(apply_lab_override(lab, row[11]))
+
+    order_idx = {slug: i for i, slug in enumerate(LAB_ORDER)}
+    labs.sort(key=lambda l: (order_idx.get(l['slug'], len(LAB_ORDER)), l['slug']))
+
     by_axis = {}
     for lab in labs:
         for axis_id in lab['axes']:
@@ -363,10 +586,19 @@ def write_laboratories(out_dir, labs):
     labs_js = f"""// GERADO — não editar à mão.
 // Gerado por scripts/extract-strategic-data.py a partir da aba
 // 'Laboratórios' da planilha estratégica do CP2b. Textos em português, como
-// na planilha; a página /infraestrutura avisa isso na versão em inglês.
+// na planilha; a página /solucoes avisa isso na versão em inglês.
 export const laboratories = {to_js(labs)};
 """
     (out_dir / 'laboratories.js').write_text(labs_js, encoding='utf-8')
+
+
+def write_services(out_dir, servicos):
+    services_js = f"""// GERADO — não editar à mão.
+// Gerado por scripts/extract-strategic-data.py a partir da aba
+// 'Laboratórios' da planilha estratégica do CP2b.
+export const technicalServices = {to_js(servicos)};
+"""
+    (out_dir / 'services.js').write_text(services_js, encoding='utf-8')
 
 
 def extract_coord_people(ws):
@@ -509,134 +741,172 @@ def to_js(value, indent=0):
 
 
 def extract_servicos(ws):
-    """Aba 'Laboratórios' -> lista de 15 serviços técnicos estruturados com TRL e traduções."""
-    # Mapeamento de traduções e metadados por serviço
+    """Aba 'Laboratórios' -> lista de serviços técnicos estruturados com TRL e traduções."""
+    # Mapeamento de traduções e metadados por (slug do laboratório, título PT).
+    # Chave composta evita colisão entre títulos idênticos de laboratórios distintos
+    # (ex.: CEMARA e LAERSIU compartilham dois títulos com descrições e TRLs diferentes).
     service_translations = {
-        'Identificação e Caracterização Molecular de Microrganismos': {
+        ('cemara', 'Identificação e Caracterização Molecular de Microrganismos'): {
             'en_title': 'Molecular Identification and Characterization of Microorganisms',
             'en_desc': 'Sequencing, PCR, and tracking of bacteria, fungi, or microbial consortia of industrial interest.',
             'trl': 'TRL 2 a 4',
             'trlMin': 2,
             'trlMax': 4,
         },
-        'Quantificação de Compostos de Alto Valor por HPLC': {
+        ('cemara', 'Quantificação de Compostos de Alto Valor por HPLC'): {
             'en_title': 'Quantification of High-Value Compounds by HPLC',
             'en_desc': 'Detailed quantitative and qualitative analysis of sugars, organic acids, proteins, vitamins, and secondary metabolites in bioprocesses.',
             'trl': 'TRL 2 a 4',
             'trlMin': 2,
             'trlMax': 4,
         },
-        'Desenvolvimento e Triagem de Bioprocessos (Screening)': {
+        ('cemara', 'Desenvolvimento e Triagem de Bioprocessos (Screening)'): {
             'en_title': 'Bioprocess Development and Screening',
             'en_desc': 'Bench-scale parameter screening (pH, temperature, carbon sources) to determine optimal fermentation conditions.',
             'trl': 'TRL 2 a 4',
             'trlMin': 2,
             'trlMax': 4,
         },
-        'Análises Físico-Químicas de Controle de Qualidade': {
+        ('cemara', 'Análises Físico-Químicas de Controle de Qualidade'): {
             'en_title': 'Physicochemical Quality Control Analyses',
             'en_desc': 'Determination of purity, stability, and composition of raw materials and bioproducts.',
             'trl': 'TRL 2 a 4',
             'trlMin': 2,
             'trlMax': 4,
         },
-        'Elucidação de Vias Metabólicas': {
+        ('cemara', 'Elucidação de Vias Metabólicas'): {
             'en_title': 'Elucidation of Metabolic Pathways',
             'en_desc': 'Detailed mapping of microbial substrate assimilation to guide genetic and process optimization.',
             'trl': 'TRL 2 a 4',
             'trlMin': 2,
             'trlMax': 4,
         },
-        'Caracterização Profunda de Biomassa': {
+        ('cp2b-lab', 'Caracterização Profunda de Biomassa'): {
             'en_title': 'In-Depth Biomass Characterization',
             'en_desc': 'Chemical composition profiling (lignin, cellulose, hemicellulose, ash) of agricultural, forestry, or industrial residues.',
             'trl': 'TRL 3 a 4',
             'trlMin': 3,
             'trlMax': 4,
         },
-        'Provas de Conceito em Biorreatores de Bancada': {
+        ('cp2b-lab', 'Provas de Conceito em Biorreatores de Bancada'): {
             'en_title': 'Proof-of-Concept in Bench-Scale Bioreactors',
             'en_desc': 'Controlled 1 to 10 L reactor trials for fermentation, anaerobic digestion, or enzymatic processes evaluating kinetics and yield.',
             'trl': 'TRL 3 a 4',
             'trlMin': 3,
             'trlMax': 4,
         },
-        'Triagem e Seleção de Microrganismos': {
+        ('cp2b-lab', 'Triagem e Seleção de Microrganismos'): {
             'en_title': 'Microorganism Screening and Selection',
             'en_desc': 'Isolation and cultivation of microbial strains with high productive or degradative performance.',
             'trl': 'TRL 3 a 4',
             'trlMin': 3,
             'trlMax': 4,
         },
-        'Análise Quantitativa de Bioprodutos (Cromatografia)': {
+        ('cp2b-lab', 'Análise Quantitativa de Bioprodutos (Cromatografia)'): {
             'en_title': 'Quantitative Bioproduct Analysis via Chromatography',
             'en_desc': 'HPLC/GC analysis coupled to reactor sampling for real-time monitoring of product yields and substrate uptake.',
             'trl': 'TRL 3 a 4',
             'trlMin': 3,
             'trlMax': 4,
         },
-        'Otimização de Parâmetros de Processo': {
+        ('cp2b-lab', 'Otimização de Parâmetros de Processo'): {
             'en_title': 'Process Parameter Optimization',
             'en_desc': 'Fine-tuning of variables (temperature, pH, agitation, aeration) to maximize bioprocess efficiency.',
             'trl': 'TRL 3 a 4',
             'trlMin': 3,
             'trlMax': 4,
         },
-        'Ensaios de Potencial Bioquímico de Metano (BMP)': {
+        ('ppbioen', 'Ensaios de Potencial Bioquímico de Metano (BMP)'): {
             'en_title': 'Biochemical Methane Potential (BMP) Assays',
             'en_desc': 'Precise quantification of biogas and biomethane potential from dedicated feedstocks and residues.',
-            'trl': 'TRL 4 a 6',
+            'trl': 'TRL 4 a 5',
             'trlMin': 4,
-            'trlMax': 6,
+            'trlMax': 5,
         },
-        'Testes de Escalonamento (Scale-up)': {
+        ('ppbioen', 'Testes de Escalonamento (Scale-up)'): {
             'en_title': 'Scale-Up Testing',
             'en_desc': 'Pilot-plant scale validation of bench findings focusing on hydrodynamics and mass transfer.',
-            'trl': 'TRL 4 a 6',
+            'trl': 'TRL 4 a 5',
             'trlMin': 4,
-            'trlMax': 6,
+            'trlMax': 5,
         },
-        'Perfil de Bioprodutos e Pureza (Cromatografia - HPLC/GC)': {
+        ('ppbioen', 'Perfil de Bioprodutos e Pureza (Cromatografia - HPLC/GC)'): {
             'en_title': 'Bioproduct Profiling and Purity Analysis',
             'en_desc': 'Comprehensive identification of biogas composition (CH4, CO2, H2S) and volatile organic byproducts.',
-            'trl': 'TRL 4 a 6',
+            'trl': 'TRL 4 a 5',
             'trlMin': 4,
-            'trlMax': 6,
+            'trlMax': 5,
         },
-        'Otimização e Estabilização de Processos': {
+        ('ppbioen', 'Otimização e Estabilização de Processos'): {
             'en_title': 'Process Optimization and Stabilization',
             'en_desc': 'Biological health diagnostic and stabilization for industrial plants facing acidification or reduced output.',
-            'trl': 'TRL 4 a 6',
+            'trl': 'TRL 4 a 5',
             'trlMin': 4,
-            'trlMax': 6,
+            'trlMax': 5,
         },
-        'P&D de Novos Catalisadores/Inóculos': {
+        ('ppbioen', 'P&D de Novos Catalisadores/Inóculos'): {
             'en_title': 'R&D of Novel Catalysts and Inocula',
             'en_desc': 'Development and trial of microbial consortia and bio-additives to enhance degradation kinetics.',
-            'trl': 'TRL 4 a 6',
+            'trl': 'TRL 4 a 5',
             'trlMin': 4,
-            'trlMax': 6,
+            'trlMax': 5,
         },
+        ('laersiu', 'Desenvolvimento e Triagem de Bioprocessos (Screening)'): {
+            'en_title': 'Bioprocess Development and Screening',
+            'en_desc': 'Small-scale testing of different conditions (pH, temperature, carbon sources) to define scalable engineering parameters.',
+            'trl': 'TRL 3 a 4',
+            'trlMin': 3,
+            'trlMax': 4,
+        },
+        ('laersiu', 'Análises Físico-Químicas de Controle de Qualidade'): {
+            'en_title': 'Physicochemical Quality Control Analyses',
+            'en_desc': 'Determination of the composition of raw materials and bioproducts.',
+            'trl': 'TRL 3 a 4',
+            'trlMin': 3,
+            'trlMax': 4,
+        },
+    }
+
+    expected_stable_ids = {
+        1: ('cemara', 'Identificação e Caracterização Molecular de Microrganismos'),
+        2: ('cemara', 'Quantificação de Compostos de Alto Valor por HPLC'),
+        3: ('cemara', 'Desenvolvimento e Triagem de Bioprocessos (Screening)'),
+        4: ('cemara', 'Análises Físico-Químicas de Controle de Qualidade'),
+        5: ('cemara', 'Elucidação de Vias Metabólicas'),
+        6: ('cp2b-lab', 'Caracterização Profunda de Biomassa'),
+        7: ('cp2b-lab', 'Provas de Conceito em Biorreatores de Bancada'),
+        8: ('cp2b-lab', 'Triagem e Seleção de Microrganismos'),
+        9: ('cp2b-lab', 'Análise Quantitativa de Bioprodutos (Cromatografia)'),
+        10: ('cp2b-lab', 'Otimização de Parâmetros de Processo'),
+        11: ('ppbioen', 'Ensaios de Potencial Bioquímico de Metano (BMP)'),
+        12: ('ppbioen', 'Testes de Escalonamento (Scale-up)'),
+        13: ('ppbioen', 'Perfil de Bioprodutos e Pureza (Cromatografia - HPLC/GC)'),
+        14: ('ppbioen', 'Otimização e Estabilização de Processos'),
+        15: ('ppbioen', 'P&D de Novos Catalisadores/Inóculos'),
+        16: ('laersiu', 'Desenvolvimento e Triagem de Bioprocessos (Screening)'),
+        17: ('laersiu', 'Análises Físico-Químicas de Controle de Qualidade'),
     }
 
     services = []
     service_id = 1
     for row in rows_of(ws):
-        acronym, name, institution, lead = norm(row[0]), norm(row[1]), norm(row[2]), norm(row[3])
-        if not name:
+        row = list(row) + [None] * (14 - len(row))
+        acronym, name, institution = norm(row[0]), norm_na(row[1]), norm(row[2])
+        if not name or not acronym or re.match(r'^eixo\s*\d', str(acronym), re.I):
             continue
-        raw_services = norm(row[8])
+        raw_services = norm_na(row[8])
         if not raw_services:
             continue
 
-        text = raw_services.replace('\r\n', '\n').replace('\r', '\n')
+        slug = slug_of(acronym)
+        text = str(raw_services).replace('\r\n', '\n').replace('\r', '\n')
         if 'Serviços Ofertados:' in text:
             text = text.split('Serviços Ofertados:')[1].strip()
         elif 'Servi\u00e7os Ofertados:' in text:
             text = text.split('Servi\u00e7os Ofertados:')[1].strip()
 
-        # Normaliza quebras de linha em items concatenados
-        text = re.sub(r'\.([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^:\n]+?:)', r'.\n\1', text)
+        # Normaliza quebras de linha em itens concatenados (com ou sem espaço após ponto final).
+        text = re.sub(r'\.\s*([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^:\n.]+?:)', r'.\n\1', text)
         lines = [p.strip() for p in text.split('\n') if p.strip()]
 
         for line in lines:
@@ -646,27 +916,43 @@ def extract_servicos(ws):
             title_pt = parts[0].strip().lstrip('0123456789. -')
             desc_pt = parts[1].strip()
 
-            meta = service_translations.get(title_pt, {})
+            key = (slug, title_pt)
+            if key not in service_translations:
+                raise ValueError(f"Serviço sem metadados/tradução em service_translations: {key!r}")
+            meta = service_translations[key]
             services.append({
                 'id': service_id,
                 'labAcronym': acronym,
                 'labName': name,
                 'institution': institution,
-                'trl': meta.get('trl', 'TRL 2 a 6'),
-                'trlMin': meta.get('trlMin', 2),
-                'trlMax': meta.get('trlMax', 6),
+                'trl': meta['trl'],
+                'trlMin': meta['trlMin'],
+                'trlMax': meta['trlMax'],
                 'pt': {
                     'title': title_pt,
                     'description': desc_pt,
                 },
                 'en': {
-                    'title': meta.get('en_title', title_pt),
-                    'description': meta.get('en_desc', desc_pt),
-                }
+                    'title': meta['en_title'],
+                    'description': meta['en_desc'],
+                },
             })
             service_id += 1
 
+    # Garante estabilidade de IDs (1–15 preservados, 16–17 LAERSIU).
+    for sid, expected_key in expected_stable_ids.items():
+        if sid > len(services):
+            raise AssertionError(f"Esperado serviço id={sid} ({expected_key}), mas só foram extraídos {len(services)}")
+        svc = services[sid - 1]
+        actual_key = (slug_of(svc['labAcronym']), svc['pt']['title'])
+        if actual_key != expected_key:
+            raise AssertionError(f"ID de serviço {sid} mudou: esperado {expected_key!r}, obtido {actual_key!r}")
+
     return services
+
+
+def pick_labs_sheet(wb):
+    return wb['Laboratórios'] if 'Laboratórios' in wb.sheetnames else wb[wb.sheetnames[0]]
 
 
 def main():
@@ -681,16 +967,24 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if labs_only:
-        labs, _ = extract_laboratorios(wb['Laboratórios'])
+        ws = pick_labs_sheet(wb)
+        labs, _ = extract_laboratorios(ws)
+        servicos = extract_servicos(ws)
         write_laboratories(out_dir, labs)
-        print(f"laboratories.js: {len(labs)} laboratories (--labs-only: demais arquivos intocados)")
+        write_services(out_dir, servicos)
+        print(
+            f"laboratories.js: {len(labs)} laboratories; "
+            f"services.js: {len(servicos)} technical services "
+            "(--labs-only: axisDetails.js e teamByAxis.js intocados)"
+        )
         return
 
     competencias = extract_competencias(wb['Coord Eixos'])
     projetos = extract_projetos(wb['Projetos Coord Eixos'])
     equipe = extract_equipe(wb['Pesquisadores'])
-    labs, labs_by_axis = extract_laboratorios(wb['Laboratórios'])
-    servicos = extract_servicos(wb['Laboratórios'])
+    labs_ws = pick_labs_sheet(wb)
+    labs, labs_by_axis = extract_laboratorios(labs_ws)
+    servicos = extract_servicos(labs_ws)
 
     axis_details = build_axis_details(competencias, projetos, equipe, labs_by_axis)
     coord_people = extract_coord_people(wb['Coord Eixos'])
@@ -706,13 +1000,7 @@ export const axisDetails = {to_js(axis_details)};
     (out_dir / 'axisDetails.js').write_text(axis_details_js, encoding='utf-8')
 
     write_laboratories(out_dir, labs)
-
-    services_js = f"""// GERADO — não editar à mão.
-// Gerado por scripts/extract-strategic-data.py a partir da aba
-// 'Laboratórios' da planilha estratégica do CP2b.
-export const technicalServices = {to_js(servicos)};
-"""
-    (out_dir / 'services.js').write_text(services_js, encoding='utf-8')
+    write_services(out_dir, servicos)
 
     team_js = f"""// GERADO — não editar à mão.
 // Gerado por scripts/extract-strategic-data.py a partir das abas

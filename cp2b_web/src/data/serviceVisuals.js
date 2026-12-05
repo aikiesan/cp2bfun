@@ -26,6 +26,9 @@ export const serviceVisuals = {
   13: { image: '/assets/services/ppbioen-biogas.webp', icon: 'bi-bar-chart-line', title: 'Perfil de Bioprodutos e Pureza (Cromatografia - HPLC/GC)' },
   14: { image: '/assets/services/ppbioen-estabilizacao.webp', icon: 'bi-sliders', title: 'Otimização e Estabilização de Processos' },
   15: { image: '/assets/services/ppbioen-inoculos.webp', icon: 'bi-droplet-half', title: 'P&D de Novos Catalisadores/Inóculos' },
+  // LAERSIU (Poli/USP)
+  16: { image: null, icon: 'bi-funnel', title: 'Desenvolvimento e Triagem de Bioprocessos (Screening)' },
+  17: { image: null, icon: 'bi-clipboard-check', title: 'Análises Físico-Químicas de Controle de Qualidade' },
 };
 
 export const serviceVisual = (id) => serviceVisuals[id] || { icon: 'bi-gear' };
