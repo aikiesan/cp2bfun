@@ -310,8 +310,82 @@ def parse_mission(raw):
     return {'statement': ' '.join(paras), 'points': []} if paras else None
 
 
-# Ordem da esteira (TRL crescente) seguida pelos laboratórios de ciências sociais.
-LAB_ORDER = ['cemara', 'lpb', 'cp2b-lab', 'laersiu', 'ppbioen', 'lesp', 'labsos']
+# Ordem da esteira (TRL crescente), depois os laboratórios fora da esteira de TRL
+# (separação e purificação; ciências sociais).
+LAB_ORDER = ['cemara', 'lpb', 'cp2b-lab', 'laersiu', 'ppbioen', 'laspe', 'lesp', 'labsos']
+
+# Laboratórios da rede que ainda não têm linha na planilha. São acrescentados
+# depois da leitura, para que a regeneração com --labs-only os preserve.
+# REMOVER a entrada assim que o laboratório ganhar uma linha na planilha.
+# Conteúdo tirado só do site público do laboratório: sem TRL, equipamentos ou
+# serviços inventados (dataStatus 'pending' = "dados em atualização").
+EXTRA_LABS = [
+    {
+        'slug': 'laspe',
+        'acronym': 'LaSPE',
+        # Nome oficial em inglês.
+        'name': 'Laboratory of Separation and Purification Engineering',
+        'namePt': 'Laboratório de Engenharia de Separação e Purificação',
+        'institution': 'Poli/USP',
+        'lead': 'Luis Alberto Follegatti Romero',
+        'leadRole': None,
+        'cp2bContact': None,
+        'axes': ['5'],
+        # Grupo próprio: fora de bioLabs, da régua de TRL e do TrlMatcher.
+        'group': 'separacao',
+        'dataStatus': 'pending',
+        'website': 'https://follegatti.wixsite.com/laspe',
+        'summary': {
+            'pt': (
+                'O LaSPE desenvolve processos de separação e purificação para biogás, '
+                'biocombustíveis e hidrogênio: o upgrading do biogás a biometano de alta '
+                'qualidade, a separação aplicada ao refino de biocombustíveis e a purificação '
+                'e separação de hidrogênio. Trabalha com adsorção, absorção, extração '
+                'líquido-líquido e sistemas híbridos, combinando experimentos com modelagem '
+                'e simulação.'
+            ),
+            'en': (
+                'LaSPE develops separation and purification processes for biogas, biofuels '
+                'and hydrogen: upgrading biogas to high-quality biomethane, separation for '
+                'biofuel refining, and hydrogen purification and separation. It works with '
+                'adsorption, absorption, liquid-liquid extraction and hybrid systems, '
+                'combining experiments with modelling and simulation.'
+            ),
+        },
+        'researchLines': {
+            'pt': [
+                'Purificação de biogás',
+                'Separação líquido-líquido',
+                'Captura de CO₂ supercrítico',
+                'Purificação de biocombustíveis',
+                'Modelagem termodinâmica',
+                'Solventes verdes',
+            ],
+            'en': [
+                'Biogas purification',
+                'Liquid-liquid separation',
+                'Supercritical CO₂ capture',
+                'Biofuel purification',
+                'Thermodynamic modelling',
+                'Green solvents',
+            ],
+        },
+        'networkRole': None,
+        'infrastructure': None,
+        'equipment': [],
+        'competency': None,
+        'competencyIntro': [],
+        'criteriaIntro': None,
+        'criteria': [],
+        'approach': None,
+        'servicesOffered': False,
+        'servicesNote': None,
+        'trlInformed': None,
+        'trlSuggested': None,
+        'trl': None,
+        'mission': None,
+    },
+]
 
 # Sobrescritas curadas por slug (aplicadas após a leitura da planilha).
 # Fonte de TRL revisado e papel estratégico na rede:
@@ -570,6 +644,14 @@ def extract_laboratorios(ws):
             'mission': parse_mission(row[12]),
         }
         labs.append(apply_lab_override(lab, row[11]))
+
+    seen = {lab['slug'] for lab in labs}
+    for extra in EXTRA_LABS:
+        if extra['slug'] in seen:
+            raise SystemExit(
+                f"EXTRA_LABS: '{extra['slug']}' já está na planilha; remova a entrada de EXTRA_LABS."
+            )
+        labs.append(dict(extra))
 
     order_idx = {slug: i for i, slug in enumerate(LAB_ORDER)}
     labs.sort(key=lambda l: (order_idx.get(l['slug'], len(LAB_ORDER)), l['slug']))

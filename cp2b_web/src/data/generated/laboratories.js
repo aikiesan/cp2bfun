@@ -396,6 +396,58 @@ export const laboratories = [
     }
   },
   {
+    "slug": "laspe",
+    "acronym": "LaSPE",
+    "name": "Laboratory of Separation and Purification Engineering",
+    "namePt": "Laboratório de Engenharia de Separação e Purificação",
+    "institution": "Poli/USP",
+    "lead": "Luis Alberto Follegatti Romero",
+    "leadRole": null,
+    "cp2bContact": null,
+    "axes": [
+      "5"
+    ],
+    "group": "separacao",
+    "dataStatus": "pending",
+    "website": "https://follegatti.wixsite.com/laspe",
+    "summary": {
+      "pt": "O LaSPE desenvolve processos de separação e purificação para biogás, biocombustíveis e hidrogênio: o upgrading do biogás a biometano de alta qualidade, a separação aplicada ao refino de biocombustíveis e a purificação e separação de hidrogênio. Trabalha com adsorção, absorção, extração líquido-líquido e sistemas híbridos, combinando experimentos com modelagem e simulação.",
+      "en": "LaSPE develops separation and purification processes for biogas, biofuels and hydrogen: upgrading biogas to high-quality biomethane, separation for biofuel refining, and hydrogen purification and separation. It works with adsorption, absorption, liquid-liquid extraction and hybrid systems, combining experiments with modelling and simulation."
+    },
+    "researchLines": {
+      "pt": [
+        "Purificação de biogás",
+        "Separação líquido-líquido",
+        "Captura de CO₂ supercrítico",
+        "Purificação de biocombustíveis",
+        "Modelagem termodinâmica",
+        "Solventes verdes"
+      ],
+      "en": [
+        "Biogas purification",
+        "Liquid-liquid separation",
+        "Supercritical CO₂ capture",
+        "Biofuel purification",
+        "Thermodynamic modelling",
+        "Green solvents"
+      ]
+    },
+    "networkRole": null,
+    "infrastructure": null,
+    "equipment": [],
+    "competency": null,
+    "competencyIntro": [],
+    "criteriaIntro": null,
+    "criteria": [],
+    "approach": null,
+    "servicesOffered": false,
+    "servicesNote": null,
+    "trlInformed": null,
+    "trlSuggested": null,
+    "trl": null,
+    "mission": null
+  },
+  {
     "slug": "lesp",
     "acronym": "LESP",
     "name": "Laboratório de Estudos do Setor Público",
