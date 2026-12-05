@@ -9,6 +9,7 @@ import { technicalServices } from '../data/generated/services';
 import SeoHead from '../components/SeoHead';
 import PageHero from '../components/PageHero';
 import LabInfrastructure, { shortAcronym } from '../components/LabInfrastructure';
+import SolutionsPortfolio from '../components/SolutionsPortfolio';
 import ServiceGallery from '../components/ServiceGallery';
 import TrlMatcher from '../components/TrlMatcher';
 
@@ -311,9 +312,13 @@ const Solucoes = () => {
       {/* Com movimento reduzido a página só esmaece, sem subir. */}
       <motion.div initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <Container className="pb-4 pb-md-5">
-          {/* Infraestrutura laboratorial: régua de TRL (sobre o hero), painel
-              dos laboratórios de bioprocessos e laboratórios do Eixo 8. */}
+          {/* Infraestrutura laboratorial: régua de TRL (sobre o hero) e painel
+              dos laboratórios de bioprocessos. */}
           <LabInfrastructure language={language} onShowServices={showServices} />
+
+          {/* Portfólio integrado: serviços analíticos, consultorias e projetos
+              de P&D conjunta e escalonamento (esteira de TRL). */}
+          <SolutionsPortfolio language={language} />
 
           {/* Seletor por maturidade: da demanda ao laboratório, ao eixo, aos
               serviços e ao contato. */}

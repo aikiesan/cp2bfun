@@ -31,6 +31,9 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pageSeo, researchAxes, newsItems, projectsItems, pilarBand, homeContent } from '../src/data/content.js';
+import { laboratories } from '../src/data/generated/laboratories.js';
+import { technicalServices } from '../src/data/generated/services.js';
+import { solutionsPortfolio } from '../src/data/solutionsPortfolio.js';
 import { workshop2026, workshop2026Content, workshop2026EventSummary } from '../src/data/workshop2026.js';
 import { mergeStaticEvents } from '../src/data/staticEvents.js';
 
@@ -221,6 +224,35 @@ export function buildWorkshop2026Block() {
       + `<li>${a(workshop2026.downloads.slides.href, t.materials.items.slides.title)}</li>`
       + `<li>${a(workshop2026.downloads.course.href, t.materials.items.course.title)}</li>`
       + `<li>${a(workshop2026.downloads.program.href, t.materials.items.program.title)}</li></ul></section>`,
+  ].join('\n');
+}
+
+export function buildSolucoesBlock() {
+  const bioLabs = laboratories.filter((l) => l.group === 'bioprocessos');
+  const labsHtml = bioLabs.map((l) => {
+    const ext = l.trl?.extension
+      ? (l.trl.extension.kind === 'tangent' ? ` (tangencia ${l.trl.extension.level})` : ` (${l.trl.extension.level} condicional)`)
+      : '';
+    const trl = l.trl ? `TRL ${l.trl.min}–${l.trl.max}${ext}` : '';
+    const role = l.networkRole?.pt ? ` — ${l.networkRole.pt.title}: ${l.networkRole.pt.text}` : '';
+    return `<li>${a(`/solucoes?lab=${l.slug}#laboratorios`, `${l.acronym} (${l.institution})`)}: ${escapeHtml(l.name)}${trl ? ` · ${escapeHtml(trl)}` : ''}${escapeHtml(role)}</li>`;
+  }).join('\n');
+
+  const portfolio = solutionsPortfolio;
+  const intro = portfolio.intro.pt;
+  const groupsHtml = portfolio.groups.map((g) => {
+    const itemsHtml = g.items.map((it) => `<li><strong>${escapeHtml(it.code)}</strong> — ${escapeHtml(it.pt.title)}: ${escapeHtml(it.pt.description)}</li>`).join('\n');
+    return `<h3>${escapeHtml(g.letter)}. ${escapeHtml(g.pt.title)}</h3>\n${p(g.pt.summary)}\n<ul>\n${itemsHtml}\n</ul>`;
+  }).join('\n');
+
+  const servicesHtml = technicalServices.map((s) =>
+    `<li>${escapeHtml(s.pt.title)} (${escapeHtml(s.labAcronym)} · ${escapeHtml(s.trl)})</li>`
+  ).join('\n');
+
+  return [
+    `<section><h2>Laboratórios de bioprocessos</h2><ul>\n${labsHtml}\n</ul></section>`,
+    `<section><h2>${escapeHtml(intro.title)}</h2>\n${p(intro.subtitle)}\n${p(intro.lead)}\n${groupsHtml}\n</section>`,
+    `<section><h2>Serviços Técnicos Especializados</h2><ul>\n${servicesHtml}\n</ul></section>`,
   ].join('\n');
 }
 
@@ -812,6 +844,7 @@ export async function generateSeo({
       ];
     }
     if (route === '/eixos') return [buildAxesBlock({ full: true })];
+    if (route === '/solucoes') return [buildSolucoesBlock()];
     return [listFor[route]?.()];
   };
 
