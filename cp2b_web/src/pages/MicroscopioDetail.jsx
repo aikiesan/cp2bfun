@@ -47,6 +47,16 @@ const MicroscopioDetail = () => {
             ? (data.image_caption_pt || '')
             : (data.image_caption_en || data.image_caption_pt || ''),
           tags: data.tags || '',
+          edition: data.edition_number
+            ? (language === 'pt' ? `Edição ${data.edition_number}` : `Issue ${data.edition_number}`)
+            : '',
+          authorBox: {
+            photo: data.author_photo || '',
+            bio: language === 'pt'
+              ? (data.author_bio_pt || '')
+              : (data.author_bio_en || data.author_bio_pt || ''),
+            lattes: data.author_lattes || '',
+          },
         });
 
         const allArticles = await fetchMicroscopia();

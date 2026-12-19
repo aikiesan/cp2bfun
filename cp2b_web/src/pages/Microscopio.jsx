@@ -15,6 +15,11 @@ const STATIC_DESCRIPTIONS = {
   en: 'A space for opinion articles and reflections from CP2b researchers.',
 };
 
+// O texto de apresentação vem do painel como um textarea: cada quebra de
+// linha é um parágrafo novo. Sem isso ele aparecia como um bloco único.
+const toParagraphs = (text) =>
+  (text || '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+
 const Microscopio = () => {
   const { language } = useLanguage();
   const { pathname } = useLocation();
@@ -29,12 +34,14 @@ const Microscopio = () => {
       title: 'Microscópio de Ideias',
       empty: 'Nenhum artigo disponível no momento.',
       readMore: 'Saiba mais',
+      edition: (n) => `Edição ${n}`,
     },
     en: {
       tag: 'Microscópio de Ideias',
       title: 'Microscópio de Ideias',
       empty: 'No articles available at the moment.',
       readMore: 'Read more',
+      edition: (n) => `Issue ${n}`,
     },
   }[language];
 
@@ -68,7 +75,11 @@ const Microscopio = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <PageHero title={labels.title} subtitle={description} />
+      <PageHero title={labels.title}>
+        {toParagraphs(description).map((paragraph, i) => (
+          <p key={i} className="page-hero-sub">{paragraph}</p>
+        ))}
+      </PageHero>
       <Container className="py-4 py-md-5">
 
         {loading ? (
@@ -95,10 +106,19 @@ const Microscopio = () => {
                     />
                   )}
                   <Card.Body className="d-flex flex-column">
-                    {item.badge && (
-                      <Badge bg={item.badge_color || 'success'} className="mb-2 align-self-start">
-                        {item.badge}
-                      </Badge>
+                    {(item.badge || item.edition_number) && (
+                      <div className="d-flex flex-wrap gap-2 mb-2">
+                        {item.badge && (
+                          <Badge bg={item.badge_color || 'success'}>
+                            {item.badge}
+                          </Badge>
+                        )}
+                        {item.edition_number && (
+                          <Badge bg="light" text="dark" className="border">
+                            {labels.edition(item.edition_number)}
+                          </Badge>
+                        )}
+                      </div>
                     )}
                     <Card.Title className="fw-semibold">
                       {language === 'pt' ? item.title_pt : (item.title_en || item.title_pt)}

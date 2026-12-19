@@ -22,7 +22,11 @@ const ArticleLayout = ({
 
   if (!article) return null;
 
-  const { title, description, content, image, imagePosition, badge, badgeColor, date, author, imageCaption, tags } = article;
+  const { title, description, content, image, imagePosition, badge, badgeColor, date, author, imageCaption, tags, edition, authorBox } = article;
+
+  // Box do autor (só o Microscópio manda): aparece quando há ao menos foto,
+  // minibio ou Lattes — o nome sozinho já está na coluna lateral.
+  const showAuthorBox = Boolean(authorBox && (authorBox.photo || authorBox.bio || authorBox.lattes));
 
   const url = encodeURIComponent(window.location.href);
   const tituloEncoded = encodeURIComponent(title); // Adaptado para usar o 'title' do seu arquivo
@@ -64,10 +68,12 @@ const ArticleLayout = ({
     <article className="article-fapesp-page py-5">
       <Container ref={articleRef} style={{ maxWidth: '980px' }}>
 
-        {/* 1. Category tag */}
-        {badge && (
+        {/* 1. Category tag (+ edition, when the section has one) */}
+        {(badge || edition) && (
           <p className="article-fapesp-category" style={{ color: categoryColor }}>
             {badge}
+            {badge && edition && <span className="article-fapesp-category-sep" aria-hidden="true">·</span>}
+            {edition && <span className="article-fapesp-edition">{edition}</span>}
           </p>
         )}
 
@@ -126,6 +132,12 @@ const ArticleLayout = ({
                 </span>
               </>
             )}
+            {edition && (
+              <>
+                <hr className="article-fapesp-hr" />
+                <span className="article-fapesp-sidebar-tag">{edition}</span>
+              </>
+            )}
             <hr className="article-fapesp-hr" />
           </aside>
 
@@ -138,6 +150,41 @@ const ArticleLayout = ({
           <div className="article-fapesp-spacer" aria-hidden="true" />
 
         </div>
+
+        {/* 5b. Author box — below the text, outside the article body */}
+        {showAuthorBox && (
+          <aside
+            className="article-author-box"
+            aria-label={language === 'pt' ? 'Sobre o autor' : 'About the author'}
+          >
+            {authorBox.photo && (
+              <img
+                src={authorBox.photo}
+                alt={author || ''}
+                className="article-author-photo"
+                loading="lazy"
+              />
+            )}
+            <div className="article-author-text">
+              <p className="article-author-label">
+                {language === 'pt' ? 'Sobre o autor' : 'About the author'}
+              </p>
+              {author && <p className="article-author-name">{author}</p>}
+              {authorBox.bio && <p className="article-author-bio">{authorBox.bio}</p>}
+              {authorBox.lattes && (
+                <a
+                  href={authorBox.lattes}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="article-author-lattes"
+                >
+                  {language === 'pt' ? 'Currículo Lattes' : 'Lattes CV'}
+                  <i className="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                </a>
+              )}
+            </div>
+          </aside>
+        )}
 
         {/* 6. Tags/keywords — use tags field if available, fall back to badge */}
         {(tags && tags.trim()) ? (
