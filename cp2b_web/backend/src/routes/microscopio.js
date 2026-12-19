@@ -6,13 +6,21 @@ const router = Router();
 const slugTaken = async (slug) =>
   (await pool.query('SELECT 1 FROM microscopio WHERE slug = $1 LIMIT 1', [slug])).rowCount > 0;
 
+// edition_number chega do formulário como texto ('' = sem edição). Devolve
+// null para vazio ou inválido, e o inteiro caso contrário.
+const parseEdition = (value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  const n = Number.parseInt(value, 10);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
 // Get all microscopio articles
 router.get('/', async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT id, slug, title_pt, title_en, description_pt, description_en,
               image, image_position, badge, badge_color, date_display, published_at, created_at,
-              author, tags
+              author, tags, edition_number
        FROM microscopio
        ORDER BY published_at DESC NULLS LAST, created_at DESC`
     );
@@ -49,7 +57,8 @@ router.post('/', async (req, res) => {
     const {
       slug, title_pt, title_en, description_pt, description_en,
       content_pt, content_en, image, image_position, badge, badge_color,
-      date_display, published_at, author, image_caption_pt, image_caption_en, tags
+      date_display, published_at, author, image_caption_pt, image_caption_en, tags,
+      edition_number, author_photo, author_bio_pt, author_bio_en, author_lattes
     } = req.body;
 
     if (!slug || !title_pt) {
@@ -66,12 +75,16 @@ router.post('/', async (req, res) => {
     const result = await pool.query(
       `INSERT INTO microscopio (slug, title_pt, title_en, description_pt, description_en,
                            content_pt, content_en, image, image_position, badge, badge_color,
-                           date_display, published_at, author, image_caption_pt, image_caption_en, tags)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+                           date_display, published_at, author, image_caption_pt, image_caption_en, tags,
+                           edition_number, author_photo, author_bio_pt, author_bio_en, author_lattes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
+               $18, $19, $20, $21, $22)
        RETURNING *`,
       [slug, title_pt, title_en, description_pt, description_en,
        content_pt, content_en, image, image_position || 'center center', badge, badge_color || 'primary',
-       date_display, published_at, author, image_caption_pt, image_caption_en, tags]
+       date_display, published_at, author, image_caption_pt, image_caption_en, tags,
+       parseEdition(edition_number), author_photo || null, author_bio_pt || null, author_bio_en || null,
+       author_lattes || null]
     );
 
     res.status(201).json(result.rows[0]);
@@ -92,8 +105,13 @@ router.put('/:slug', async (req, res) => {
       title_pt, title_en, description_pt, description_en,
       content_pt, content_en, image, image_position, badge, badge_color,
       date_display, published_at, author, image_caption_pt, image_caption_en, tags,
+      author_photo, author_bio_pt, author_bio_en, author_lattes,
       new_slug
     } = req.body;
+
+    // A edição precisa poder ser apagada, e COALESCE manteria o valor antigo:
+    // só toca a coluna quando o campo veio no corpo.
+    const hasEdition = Object.prototype.hasOwnProperty.call(req.body, 'edition_number');
 
     if (new_slug && new_slug !== slug && await slugTaken(new_slug)) {
       return res.status(400).json({ error: 'An article with this slug already exists' });
@@ -118,12 +136,19 @@ router.put('/:slug', async (req, res) => {
          image_caption_pt = COALESCE($16, image_caption_pt),
          image_caption_en = COALESCE($17, image_caption_en),
          tags = COALESCE($18, tags),
+         edition_number = CASE WHEN $19::boolean THEN $20::integer ELSE edition_number END,
+         author_photo = COALESCE($21, author_photo),
+         author_bio_pt = COALESCE($22, author_bio_pt),
+         author_bio_en = COALESCE($23, author_bio_en),
+         author_lattes = COALESCE($24, author_lattes),
          updated_at = NOW()
        WHERE slug = $14
        RETURNING *`,
       [new_slug, title_pt, title_en, description_pt, description_en,
        content_pt, content_en, image, image_position, badge, badge_color,
-       date_display, published_at, slug, author, image_caption_pt, image_caption_en, tags]
+       date_display, published_at, slug, author, image_caption_pt, image_caption_en, tags,
+       hasEdition, hasEdition ? parseEdition(req.body.edition_number) : null,
+       author_photo, author_bio_pt, author_bio_en, author_lattes]
     );
 
     if (result.rows.length === 0) {

@@ -45,7 +45,7 @@ router.get('/:id', async (req, res) => {
 // Create podcast episode
 router.post('/', async (req, res) => {
   try {
-    const { title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active } = req.body;
+    const { title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active, image } = req.body;
 
     if (!title_pt || !spotify_url) {
       return res.status(400).json({ error: 'title_pt and spotify_url are required' });
@@ -53,8 +53,8 @@ router.post('/', async (req, res) => {
 
     const { rows } = await pool.query(
       `INSERT INTO podcast_episodes
-         (title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+         (title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active, image)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
       [
         title_pt,
         title_en || null,
@@ -65,6 +65,7 @@ router.post('/', async (req, res) => {
         duration || null,
         published_at || null,
         active !== false,
+        image || null,
       ]
     );
 
@@ -79,7 +80,7 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active } = req.body;
+    const { title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active, image } = req.body;
 
     const { rows } = await pool.query(
       `UPDATE podcast_episodes SET
@@ -91,9 +92,10 @@ router.put('/:id', async (req, res) => {
          episode_number = COALESCE($6, episode_number),
          duration       = COALESCE($7, duration),
          published_at   = COALESCE($8, published_at),
-         active         = COALESCE($9, active)
+         active         = COALESCE($9, active),
+         image          = COALESCE($11, image)
        WHERE id = $10 RETURNING *`,
-      [title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active, id]
+      [title_pt, title_en, description_pt, description_en, spotify_url, episode_number, duration, published_at, active, id, image]
     );
 
     if (rows.length === 0) return res.status(404).json({ error: 'Episode not found' });

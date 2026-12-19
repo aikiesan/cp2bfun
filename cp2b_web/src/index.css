@@ -1749,11 +1749,94 @@ body.high-contrast .navbar .dropdown-item:hover {
   font-family: var(--font-sans);
 }
 
+/* Edition next to the category tag ("Artigo de Opinião · Edição 2") */
+.article-fapesp-category-sep {
+  margin: 0 0.4rem;
+}
+
+.article-fapesp-edition {
+  color: #555;
+}
+
+/* Author box (Microscópio): below the text, outside the body. Lines up with
+   the body column — sidebar (180px) + gap on the left, spacer (120px) + gap
+   on the right — and spans the container once those columns are hidden. */
+.article-author-box {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin: 2.5rem calc(120px + 2rem) 0 calc(180px + 2rem);
+  padding: 1.25rem 1.5rem;
+  background: #F4F7F8;
+  border-left: 3px solid var(--brand-primary, #00573a);
+  border-radius: 4px;
+  font-family: var(--font-main);
+}
+
+.article-author-photo {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.article-author-text {
+  min-width: 0;
+}
+
+.article-author-text p {
+  margin: 0;
+}
+
+.article-author-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.article-author-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 0.15rem !important;
+}
+
+.article-author-bio {
+  font-size: 0.92rem;
+  color: #333;
+  line-height: 1.55;
+  margin-top: 0.4rem !important;
+}
+
+.article-author-lattes {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--brand-primary, #00573a);
+}
+
+body.high-contrast .article-author-box {
+  background: #000;
+  border-color: #fff;
+}
+
+body.high-contrast .article-author-box p,
+body.high-contrast .article-author-lattes {
+  color: #fff;
+}
+
 /* ---- Responsive: Tablet (768–1024px) — hide sidebar & spacer ---- */
 @media (max-width: 1024px) {
   .article-fapesp-sidebar,
   .article-fapesp-spacer {
     display: none;
+  }
+
+  .article-author-box {
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .article-fapesp-body {
@@ -1790,6 +1873,16 @@ body.high-contrast .navbar .dropdown-item:hover {
 
   .article-fapesp-hero {
     aspect-ratio: 4 / 3;
+  }
+
+  .article-author-box {
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .article-author-photo {
+    width: 64px;
+    height: 64px;
   }
 }
 

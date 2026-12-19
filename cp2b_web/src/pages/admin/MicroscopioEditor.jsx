@@ -28,6 +28,11 @@ const MicroscopioEditor = () => {
     image_caption_pt: '',
     image_caption_en: '',
     tags: '',
+    edition_number: '',
+    author_photo: '',
+    author_bio_pt: '',
+    author_bio_en: '',
+    author_lattes: '',
   });
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
@@ -47,6 +52,12 @@ const MicroscopioEditor = () => {
       const data = response.data;
       setFormData({
         ...data,
+        // Colunas novas vêm null nos artigos antigos; '' mantém os campos controlados.
+        edition_number: data.edition_number ?? '',
+        author_photo: data.author_photo || '',
+        author_bio_pt: data.author_bio_pt || '',
+        author_bio_en: data.author_bio_en || '',
+        author_lattes: data.author_lattes || '',
         tags: Array.isArray(data.tags) ? data.tags.join(',') : (data.tags || ''),
         published_at: data.published_at ? data.published_at.split('T')[0] : '',
       });
@@ -251,14 +262,29 @@ const MicroscopioEditor = () => {
                 </Form.Group>
 
                 <Form.Group className="mb-3">
-                  <Form.Label>Badge</Form.Label>
+                  <Form.Label>Etiqueta de tipo</Form.Label>
                   <Form.Control
                     type="text"
                     name="badge"
                     value={formData.badge}
                     onChange={handleChange}
-                    placeholder="Ex: Opiniao, Analise, Reflexao"
+                    placeholder="Ex: Artigo de Opinião"
                   />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Etiqueta de edição</Form.Label>
+                  <Form.Control
+                    type="number"
+                    min="1"
+                    name="edition_number"
+                    value={formData.edition_number}
+                    onChange={handleChange}
+                    placeholder="Ex: 2"
+                  />
+                  <Form.Text className="text-muted">
+                    Só o número: o site mostra “Edição 2” (e “Issue 2” em inglês). Deixe vazio para não mostrar.
+                  </Form.Text>
                 </Form.Group>
 
                 <Form.Group className="mb-3">
@@ -274,17 +300,6 @@ const MicroscopioEditor = () => {
                       </option>
                     ))}
                   </Form.Select>
-                </Form.Group>
-
-                <Form.Group className="mb-3">
-                  <Form.Label>Autor</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="author"
-                    value={formData.author}
-                    onChange={handleChange}
-                    placeholder="Ex: Joao Silva"
-                  />
                 </Form.Group>
 
                 <Form.Group className="mb-3">
@@ -336,6 +351,70 @@ const MicroscopioEditor = () => {
                     value={formData.image_caption_en}
                     onChange={handleChange}
                     placeholder="Image credit / source in English"
+                  />
+                </Form.Group>
+              </Card.Body>
+            </Card>
+
+            <Card className="mb-4">
+              <Card.Header className="bg-white">
+                <h5 className="mb-0">Sobre o autor</h5>
+              </Card.Header>
+              <Card.Body>
+                <Form.Text className="text-muted d-block mb-3">
+                  Aparece num box no fim do artigo, fora do texto. Se foto, minibio e Lattes ficarem todos vazios, o box não aparece.
+                </Form.Text>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Nome do autor</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="author"
+                    value={formData.author}
+                    onChange={handleChange}
+                    placeholder="Ex: Joao Silva"
+                  />
+                </Form.Group>
+
+                <ImageUploadField
+                  label="Foto do autor"
+                  value={formData.author_photo}
+                  onChange={(url) => setFormData(prev => ({ ...prev, author_photo: url }))}
+                  helperText="Foto de rosto, quadrada de preferência · JPEG, PNG ou WebP · max. 5MB"
+                />
+
+                <Form.Group className="mt-3 mb-3">
+                  <Form.Label>Minibio (PT)</Form.Label>
+                  <Form.Control
+                    as="textarea"
+                    rows={3}
+                    name="author_bio_pt"
+                    value={formData.author_bio_pt}
+                    onChange={handleChange}
+                    placeholder="Duas ou três linhas sobre o autor"
+                  />
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Minibio (EN)</Form.Label>
+                  <Form.Control
+                    as="textarea"
+                    rows={3}
+                    name="author_bio_en"
+                    value={formData.author_bio_en}
+                    onChange={handleChange}
+                    placeholder="Short bio in English (optional; falls back to PT)"
+                  />
+                </Form.Group>
+
+                <Form.Group className="mb-0">
+                  <Form.Label>Link do Lattes</Form.Label>
+                  <Form.Control
+                    type="url"
+                    name="author_lattes"
+                    value={formData.author_lattes}
+                    onChange={handleChange}
+                    placeholder="http://lattes.cnpq.br/0000000000000000"
                   />
                 </Form.Group>
               </Card.Body>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Container, Form, Button, Row, Col, Alert, Spinner, Card } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
-import api from '../../services/api';
+import api, { fetchVideos } from '../../services/api';
+import ImageUploadField from '../../components/ImageUploadField';
 
 const EMPTY_FORM = {
   title_pt: '',
@@ -13,6 +14,7 @@ const EMPTY_FORM = {
   duration: '',
   published_at: '',
   active: true,
+  image: '',
 };
 
 // Extract Spotify episode ID for preview
@@ -33,6 +35,15 @@ const PodcastEditor = () => {
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  // Vídeos cadastrados em "Vídeos em destaque": a versão em vídeo de um
+  // episódio pode emprestar a miniatura para a versão só em áudio.
+  const [videos, setVideos] = useState([]);
+
+  useEffect(() => {
+    fetchVideos()
+      .then((data) => setVideos((data || []).filter((v) => v.thumbnail_url)))
+      .catch(() => {}); // sem a lista, fica só o upload
+  }, []);
 
   useEffect(() => {
     if (!isNew) {
@@ -49,6 +60,7 @@ const PodcastEditor = () => {
             duration: ep.duration || '',
             published_at: ep.published_at ? ep.published_at.split('T')[0] : '',
             active: ep.active !== false,
+            image: ep.image || '',
           });
         })
         .catch(() => setError('Erro ao carregar episódio'))
@@ -204,6 +216,35 @@ const PodcastEditor = () => {
           </Col>
 
           <Col lg={4}>
+            <Card className="mb-4">
+              <Card.Header><strong>Imagem</strong></Card.Header>
+              <Card.Body>
+                <ImageUploadField
+                  label="Imagem do episódio"
+                  value={form.image}
+                  onChange={(url) => set('image', url)}
+                  helperText="Usada no card dos destaques da home · JPEG, PNG ou WebP · max. 5MB"
+                />
+                {videos.length > 0 && (
+                  <Form.Group className="mt-3 mb-0">
+                    <Form.Label className="small">Ou use a miniatura de um vídeo</Form.Label>
+                    <Form.Select
+                      value=""
+                      onChange={(e) => e.target.value && set('image', e.target.value)}
+                    >
+                      <option value="">Escolher vídeo…</option>
+                      {videos.map((v) => (
+                        <option key={v.id} value={v.thumbnail_url}>{v.title_pt}</option>
+                      ))}
+                    </Form.Select>
+                    <Form.Text className="text-muted">
+                      Para a versão em áudio de um episódio que também saiu em vídeo.
+                    </Form.Text>
+                  </Form.Group>
+                )}
+              </Card.Body>
+            </Card>
+
             <Card className="mb-4">
               <Card.Header><strong>Detalhes</strong></Card.Header>
               <Card.Body>
