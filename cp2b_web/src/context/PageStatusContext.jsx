@@ -62,3 +62,12 @@ export const usePageStatus = () => {
   }
   return context;
 };
+
+// Para quem só precisa saber se uma página está no ar (ex.: esconder o link
+// no menu). Diferente de usePageStatus, funciona fora do provider — e então
+// libera tudo, como o próprio isPageEnabled faz enquanto não carregou.
+// eslint-disable-next-line react-refresh/only-export-components
+export const usePageEnabled = (pageKey) => {
+  const context = useContext(PageStatusContext);
+  return context ? context.isPageEnabled(pageKey) : true;
+};

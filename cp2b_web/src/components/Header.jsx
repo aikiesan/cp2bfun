@@ -3,12 +3,15 @@ import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { FaSpotify, FaLinkedinIn, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { usePageEnabled } from '../context/PageStatusContext';
 import { menuLabels, socialLinks } from '../data/content';
 
 const Header = () => {
   const { language, setLanguage } = useLanguage();
   const t = menuLabels[language];
   const location = useLocation();
+  // Boletins está em standby (fora do ar pelo painel): sem link no menu.
+  const boletinsEnabled = usePageEnabled('boletins');
 
   const isAboutActive = ['/sobre', '/oportunidades', '/eventos', '/capacitacao'].some(
     (p) => location.pathname.startsWith(p)
@@ -252,9 +255,11 @@ const Header = () => {
                 <NavDropdown.Item as={NavLink} to="/podcast">
                   {t.newsSubmenu.podcast}
                 </NavDropdown.Item>
-                <NavDropdown.Item as={NavLink} to="/boletins">
-                  {t.newsSubmenu.boletins}
-                </NavDropdown.Item>
+                {boletinsEnabled && (
+                  <NavDropdown.Item as={NavLink} to="/boletins">
+                    {t.newsSubmenu.boletins}
+                  </NavDropdown.Item>
+                )}
                 <NavDropdown.Item as={NavLink} to="/galeria">
                   {t.newsSubmenu.gallery}
                 </NavDropdown.Item>
